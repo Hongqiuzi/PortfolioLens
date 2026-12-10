@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PortfolioLens · News review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="frame brand">Portfolio<span>Lens</span></div>
+  </header>
+  <main class="frame">
+    <div class="intro">
+      <h1>Company news review</h1>
+      <p>Rank a batch of headlines for a company on your watchlist.</p>
+    </div>
+    <div class="layout">
+      <form id="rank-form" class="panel">
+        <label for="query">Company or ticker</label>
+        <input id="query" required maxlength="250" placeholder="e.g. Tesla TSLA">
+        <div class="controls">
+          <div>
+            <label for="model">Ranking model</label>
+            <select id="model">
+              <option value="tfidf">TF-IDF</option>
+              <option value="pretrained">Pretrained MiniLM</option>
+              <option value="finetuned">Fine-tuned MiniLM</option>
+            </select>
+          </div>
+          <div>
+            <label for="top-k">Results</label>
+            <input id="top-k" type="number" min="1" max="100" value="5" required>
+          </div>
+        </div>
+        <label for="headlines">Headlines or excerpts</label>
+        <textarea id="headlines" placeholder="Paste one headline per line" rows="10"></textarea>
+        <div class="file-controls">
+          <label class="secondary" for="upload">Upload CSV</label>
+          <input id="upload" class="visually-hidden" type="file" accept=".csv,text/csv" aria-describedby="input-note">
+          <button id="demo" type="button" class="secondary">Load sample</button>
+        </div>
+        <p id="input-note" class="muted">CSV accepts text, headline or title, plus an optional URL.</p>
+        <button class="primary" id="submit" type="submit">Rank headlines</button>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+      <section class="panel output" aria-labelledby="results-heading">
+        <div class="results-head">
+          <h2 id="results-heading">Review queue</h2>
+          <button class="secondary" id="export" type="button" hidden>Export CSV</button>
+        </div>
+        <p class="muted" id="summary">Add headlines to see the highest-ranked matches.</p>
+        <ol id="results"></ol>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
