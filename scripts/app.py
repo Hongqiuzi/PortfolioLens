@@ -31,7 +31,8 @@ def parse_articles(content, input_format):
         text_key = next((fields[key] for key in ('text', 'headline', 'title') if key in fields), None)
         if not text_key:
             raise ValueError('The CSV needs a text, headline, or title column.')
-        rows = ((row.get(text_key) or '', row.get(fields.get('url')) or '') for row in reader)
+        url_key = fields.get('url')
+        rows = ((row.get(text_key) or '', (row.get(url_key) or '') if url_key else '') for row in reader)
     elif input_format == 'lines':
         rows = ((line, '') for line in content.splitlines())
     else:

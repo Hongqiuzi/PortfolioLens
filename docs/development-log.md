@@ -13,3 +13,11 @@
 - Parsed the complete CSV returned by the GitHub connector using a quote-aware CSV parser: 1,005 rows, zero malformed rows, 785 Explicit, 215 Implicit, 5 None; 431 distinct nonempty entity strings, 191 distinct nonempty URL strings, 1,003 distinct case-insensitive trimmed sentences. These are raw string counts, not cleaned or validated labels. The small number of URLs reinforces article-grouped splitting.
 - Implemented a Python dataset audit script and TF-IDF ranking CLI. Added three unit tests covering ranking, input validation and CSV auditing; all passed in the working environment. Synthetic demo ranked the explicitly matching Apple headline first (0.160 cosine similarity); the other three scored zero, illustrating lexical matching's limits without establishing performance on real data.
 - `uv sync`, local real-data download, and Transformer training were not tested because this environment has no network access and lacks Transformer dependencies. No model comparison or final metrics yet.
+
+## Experiment and demo implementation
+
+- Imported the verified starter tree onto the existing GitHub history. Ran the starter tests and confirmed the fetched data file matches the authors' Git blob.
+- Found 744 missing URLs and a ticker collision between Tesla and Stellantis. Kept source-verifiable rows for the grouped split and used explicit company-name mappings for benchmark queries.
+- Sampled and reviewed 62 held-out query–sentence pairs before looking at the final model rankings. Logged the company labels and rationale by source row ID.
+- Ran four PyTorch epochs on CPU and used validation nDCG@5 to select the checkpoint. Repeated the run after replacing source-row tie ordering with a deterministic company–ID hash. The tie fix changed the TF-IDF reviewed score. The final output records the corrected benchmark.
+- Built the local CSV review workflow and saved a chart and machine-readable rankings generated from the run.

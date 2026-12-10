@@ -1,0 +1,32 @@
+# PortfolioLens experiment results
+
+## Question
+
+Can a small pretrained Transformer improve a five-item review queue, especially when a financial news excerpt refers to the monitored company indirectly? This experiment compared TF-IDF, pretrained MiniLM, and the same MiniLM with its last two layers fine-tuned.
+
+![Benchmark metrics for the two held-out test pools](benchmark.svg)
+
+| Test pool | Model | Precision@5 | Recall@5 | nDCG@5 | Implicit recall@5 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Broad, 269 pairs | TF-IDF | .267 | .417 | .473 | .100 |
+| Broad, 269 pairs | Pretrained MiniLM | .400 | .917 | .801 | .800 |
+| Broad, 269 pairs | Fine-tuned MiniLM | .433 | 1.000 | .878 | 1.000 |
+| Reviewed, 62 pairs | TF-IDF | .333 | .667 | .547 | .500 |
+| Reviewed, 62 pairs | Pretrained MiniLM | .433 | 1.000 | .917 | 1.000 |
+| Reviewed, 62 pairs | Fine-tuned MiniLM | .433 | 1.000 | .903 | 1.000 |
+
+Scores are macro-averaged across the six company queries. Implicit recall averages the five companies with at least one relevant implicit example. See the [run output with per-company rankings](results.json).
+
+## What changed in the queue
+
+- The broad test pool has 13 annotated relevant company–sentence pairs. Pretrained MiniLM put 12 of those in the top five per company. Fine-tuning added the implicit GM example `S0141`, which ranked fifth for GM. The source establishes the company, while the excerpt only gives a description.
+- On the reviewed pool, both MiniLM models found all 13 relevant pairs within the first five per company. Fine-tuning moved a relevant Volkswagen example from second to third in the broad pool and switched two unrelated EV items at the head of Tesla's reviewed queue. The Tesla example associated with the Shanghai Model 3 factory `S0134` was third for both MiniLM models in the reviewed pool. TF-IDF promoted an incidental Tesla reference in Nvidia's stock-split news `S0205`.
+- Reviewing a fixed five results for each company means inspecting 30 pairs out of 269 in the broad evaluation. That defers 239 pairs, about 89% of the reading queue. This is a review budget. The measured recall is conditional on this particular candidate pool and its labels.
+
+## Training and limits
+
+The 261 rows with traceable sources split into 179 training, 37 validation, and 45 held-out sentences. Training produced 358 triplets. Over four epochs the training loss fell from .323 to .166. Validation nDCG@5 reached .512 at epoch three, which was the selected checkpoint.
+
+The reviewed set was adjudicated by Codex in one pass and has six target companies, 13 relevant pairs and nine distinct positive article groups. Five Nvidia positives come from one article. The broad set uses weak negatives, and the two evaluations share test articles. This is one held-out split. Repeated sentences from one article, missing positive labels, and a changed news mix can alter the ranking comparison. The corpus release only supplies a source URL for 261 rows, so restricting to source-verifiable data trades coverage for a defensible split.
+
+For the full writeup, the student should add their own assessment of the coding workflow and the cases they reviewed. The [development log](development-log.md) records the observed work and debugging steps.
