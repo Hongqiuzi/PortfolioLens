@@ -1,24 +1,22 @@
-# Data candidates and initial decision
+# Data and evaluation protocol
 
-## First candidate: FinER-ABSA
+[FinER-ABSA](https://github.com/JAIST-KnOWLab/FinER-ABSA) contains English financial-news sentences with company annotations, including references that name the company and references that depend on context. See [Akkanwanich et al., LREC 2026](https://lrec.elra.info/lrec2026-main-149). Download the CSV from the pinned author revision with `uv run python scripts/audit.py --download`. Raw articles remain local.
 
-- Source: https://github.com/JAIST-KnOWLab/FinER-ABSA
-- File: `FINER-ABSA Dataset_sample.csv`
-- Citation: Akkanwanich et al., *FinER-ABSA: A Benchmark for Implicit and Explicit Entity Recognition and Aspect-Based Sentiment Analysis in Financial News*, LREC-COLING 2026.
-- Author documentation describes 1,000 annotated sentences plus five negative cases, 431 listed entities, and 215 implicit entity references. Raw CSV header and first rows were inspected through the GitHub connector: `SID,Sentence,URL,Entity,Ticker,Entity Type,Aspect,Sentiment,Proof`.
-- Advantages: small download, existing company labels, explicit/implicit distinctions, no large scraping project. The initial raw file had 1,006 lines including the header according to the connector; full local parsing is still pending.
-- Limits: entity annotation is not comprehensive relevance ground truth; an implicit entity reference is not necessarily an upstream/downstream relationship. A company not labeled in a sentence cannot automatically be considered irrelevant. Ranking labels will need a small manual audit; the test set should include multiple relevant and irrelevant candidate texts per company. Five provided negative cases alone are insufficient.
-- The repository states research and business analytics use restrictions. Do not redistribute source text or assume it is licensed for unrelated use. Verify original terms before any redistribution.
+## Source and split audit
 
-## Alternatives
+- The sample contains 1,005 rows. 744 have blank source URLs, including five without an annotated entity. The benchmark uses the 261 sentences with usable provenance. Those 261 are grouped by normalized source URL. Identical normalized sentences, if present, join their groups and retain all company annotations.
+- The split is deterministic with seed 42. It chooses a grouped allocation before training based on six selected companies' annotation coverage. Article groups are disjoint. The benchmark includes companies seen in training and held-out articles about those companies.
+- Use company names as the entity keys. In the original sample, some Tesla and Stellantis rows both have the ticker TSLA, and Toyota appears under two names. The loader uses explicit name mappings for the six benchmark companies. All three rankers get the same company queries and sentence text.
 
-- EFSA: https://aclanthology.org/2024.acl-long.402/ — Chinese financial news annotated by company, industry, event, and sentiment. Useful if English data proves too sparse.
-- FNSPID: https://arxiv.org/abs/2402.06698 — much larger US financial news/ticker dataset; requires more cleaning and ticker labels may be noisy.
+## Two evaluation pools
 
-## Evaluation design
+1. **Broad pool.** For each company, include its annotated held-out sentences. Use sentences from other companies as weak negatives, while excluding unannotated siblings from any article group with a positive for that company. A missing label can still hide a relevant mention.
+2. **Reviewed pool.** Sample ten pairs per company before looking at model rankings, favoring same-industry distractors, then add two illustrative stock-split/holdings cases with incidental mentions. Codex reviewed 62 pairs against the sentence and source context where needed. A sentence counts as relevant when the target is central to the event or materially affected. An incidental mention in a list or comparison is unrelated. Uncertain pairs can be recorded and are excluded from metrics. The file stores data IDs, labels and rationales. It contains no article text.
 
-Keep data local. Group splits by original URL, remove duplicate sentences across splits, and avoid deriving negative labels from missing annotation alone. Distinguish direct, implicit, and genuinely unrelated examples in error analysis. Test candidate pools must have manually reviewed relevance labels; if only binary labels are available, use binary ranking metrics rather than pretending to have graded labels. Tune score threshold on validation, not test.
+The scorer reads only the sentence. The reviewer could use context from the source URL, so phrases that depend on a preceding paragraph may remain difficult. The reviewed sample has a higher positive rate than the broad pool. Report the pools individually and treat both as exploratory estimates. The reviewed labels are from one agent-assisted pass with no independent human agreement measurement.
 
-### Full connector-side CSV audit
+## Models and precedent
 
-Parsed 1,005 records, zero malformed, 785 explicit / 215 implicit / 5 None. There were 431 distinct nonempty entity strings, 191 distinct nonempty URL strings and 1,003 distinct case-insensitive trimmed sentences. No blank entity or sentence fields, though the negative cases may contain placeholders. These are raw field counts rather than cleaned labels. The 191 source URLs are important: split by article rather than random rows to reduce leakage. A model trained only on these labels might not generalize to financial news outside this sample; validate ranking manually before claiming applicability.
+TF-IDF ranks by cosine similarity using unigrams and bigrams. The second baseline mean-pools the [pretrained MiniLM sentence encoder](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), following the bi-encoder setup described by [Reimers and Gurevych, 2019](https://aclanthology.org/D19-1410/). The third model starts from the same checkpoint and fine-tunes the final two layers in PyTorch. Each training positive is paired with a lexically similar distractor and a randomly sampled distractor from other training article groups. Pick the best epoch on validation nDCG@5. Both test pools are held back from model selection.
+
+The benchmark reports macro Precision@5, Recall@5, nDCG@5, and Recall@5 for implicit references where available. Ties in benchmark scores use a fixed hash of the company and source ID, and the evaluation emits per-company rankings.

@@ -3,7 +3,24 @@ name = "portfoliolens"
 version = "0.1.0"
 description = "Company-specific financial news relevance ranking"
 requires-python = ">=3.10,<3.13"
-dependencies = ["scikit-learn>=1.4,<2"]
+dependencies = [
+    "scikit-learn>=1.4,<2",
+]
+
+[project.optional-dependencies]
+experiment = [
+    "matplotlib>=3.8,<4",
+    "torch>=2.6,<3",
+    "transformers>=4.50,<5",
+]
 
 [tool.uv]
 package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

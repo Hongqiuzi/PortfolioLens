@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.request import urlretrieve
 
-URL = 'https://raw.githubusercontent.com/JAIST-KnOWLab/FinER-ABSA/main/FINER-ABSA%20Dataset_sample.csv'
+URL = 'https://raw.githubusercontent.com/JAIST-KnOWLab/FinER-ABSA/01144d3d3ebdd8c5ab71369f8bcb86d0f7a54ff7/FINER-ABSA%20Dataset_sample.csv'
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {'SID', 'Sentence', 'URL', 'Entity', 'Ticker', 'Entity Type'}
 

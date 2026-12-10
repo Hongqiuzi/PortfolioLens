@@ -1,0 +1,63 @@
+company,document_id,label,rationale
+toyota,S0207,unrelated,The focal event concerns another company or topic.
+toyota,S0174,unrelated,The focal event concerns another company or topic.
+toyota,S0211,unrelated,The focal event concerns another company or topic.
+toyota,S0010,unrelated,The focal event concerns another company or topic.
+toyota,S0134,unrelated,The focal event concerns another company or topic.
+toyota,S0129,implicit,Mirai identifies Toyota and the sentence covers the Australian trial.
+toyota,S0141,unrelated,The focal event concerns another company or topic.
+toyota,S0156,unrelated,The focal event concerns another company or topic.
+toyota,S0154,unrelated,The focal event concerns another company or topic.
+toyota,S0106,unrelated,The focal event concerns another company or topic.
+gm,S0182,unrelated,The focal event concerns another company or topic.
+gm,S0016,unrelated,The focal event concerns another company or topic.
+gm,S0180,unrelated,The focal event concerns another company or topic.
+gm,S0106,unrelated,The focal event concerns another company or topic.
+gm,S0191,unrelated,The focal event concerns another company or topic.
+gm,S0134,unrelated,The focal event concerns another company or topic.
+gm,S0154,explicit,GM is named and the sentence discusses its electric-vehicle profitability.
+gm,S0156,unrelated,The focal event concerns another company or topic.
+gm,S0129,unrelated,The focal event concerns another company or topic.
+gm,S0141,implicit,The source identifies GM; the description alone is underdetermined.
+tesla,S0175,unrelated,The focal event concerns another company or topic.
+tesla,S0196,unrelated,The focal event concerns another company or topic.
+tesla,S0211,unrelated,The focal event concerns another company or topic.
+tesla,S0182,unrelated,The focal event concerns another company or topic.
+tesla,S0154,unrelated,The focal event concerns another company or topic.
+tesla,S0141,unrelated,The focal event concerns another company or topic.
+tesla,S0134,implicit,The Model 3 and Shanghai plant identify Tesla.
+tesla,S0156,unrelated,The focal event concerns another company or topic.
+tesla,S0129,unrelated,The focal event concerns another company or topic.
+tesla,S0106,unrelated,The focal event concerns another company or topic.
+volkswagen,S0034,unrelated,The focal event concerns another company or topic.
+volkswagen,S0141,unrelated,The focal event concerns another company or topic.
+volkswagen,S0211,unrelated,The focal event concerns another company or topic.
+volkswagen,S0208,unrelated,The focal event concerns another company or topic.
+volkswagen,S0124,unrelated,The focal event concerns another company or topic.
+volkswagen,S0134,unrelated,The focal event concerns another company or topic.
+volkswagen,S0106,implicit,Golf and the Wolfsburg plant identify Volkswagen.
+volkswagen,S0154,unrelated,The focal event concerns another company or topic.
+volkswagen,S0129,unrelated,The focal event concerns another company or topic.
+volkswagen,S0156,implicit,Source resolves Volkswagen; the sentence describes its vehicle rollout.
+apple,S0134,unrelated,The focal event concerns another company or topic.
+apple,S0206,unrelated,The focal event concerns another company or topic.
+apple,S0153,unrelated,The focal event concerns another company or topic.
+apple,S0162,unrelated,The focal event concerns another company or topic.
+apple,S0211,unrelated,The focal event concerns another company or topic.
+apple,S0170,implicit,The iPad identifies Apple and the sentence describes its stock split.
+apple,S0196,explicit,Apple is named and Berkshire discusses its Apple position.
+apple,S0208,unrelated,The focal event concerns another company or topic.
+apple,S0209,unrelated,The focal event concerns another company or topic.
+apple,S0207,unrelated,The focal event concerns another company or topic.
+nvidia,S0070,unrelated,The focal event concerns another company or topic.
+nvidia,S0196,unrelated,The focal event concerns another company or topic.
+nvidia,S0106,unrelated,The focal event concerns another company or topic.
+nvidia,S0166,unrelated,The focal event concerns another company or topic.
+nvidia,S0209,explicit,Nvidia is named and the sentence covers its stock or investor interest.
+nvidia,S0207,explicit,Nvidia is named and the sentence covers its stock or investor interest.
+nvidia,S0170,unrelated,The focal event concerns another company or topic.
+nvidia,S0208,explicit,Nvidia is named and the sentence covers its stock or investor interest.
+nvidia,S0205,explicit,Nvidia is named and the sentence covers its stock or investor interest.
+nvidia,S0206,explicit,Nvidia is named and the sentence covers its stock or investor interest.
+tesla,S0205,unrelated,Historical comparison only; the focal corporate action is Nvidia’s stock split.
+apple,S0010,unrelated,Apple is listed as an existing holding; no new Apple development or change in the position.
