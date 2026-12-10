@@ -23,6 +23,18 @@ Scores are macro-averaged across the six company queries. Implicit recall averag
 - On the reviewed pool, both MiniLM models found all 13 relevant pairs within the first five per company. Fine-tuning moved a relevant Volkswagen example from second to third in the broad pool and switched two unrelated EV items at the head of Tesla's reviewed queue. The Tesla example associated with the Shanghai Model 3 factory `S0134` was third for both MiniLM models in the reviewed pool. TF-IDF promoted an incidental Tesla reference in Nvidia's stock-split news `S0205`.
 - Reviewing a fixed five results for each company means inspecting 30 pairs out of 269 in the broad evaluation. That defers 239 pairs, about 89% of the reading queue. This is a review budget. The measured recall is conditional on this particular candidate pool and its labels.
 
+## Reading by source article
+
+The rerun also deduplicates the rankings by source article group. Both pools have nine relevant company–article pairs. The broader pool has 228 total pairs and the reviewed pool has 54.
+
+| Model | Broad Precision@5 | Broad Recall@5 | Reviewed Precision@5 | Reviewed Recall@5 |
+| --- | ---: | ---: | ---: | ---: |
+| TF-IDF | .133 | .417 | .200 | .667 |
+| Pretrained MiniLM | .267 | .917 | .300 | 1.000 |
+| Fine-tuned MiniLM | .300 | 1.000 | .300 | 1.000 |
+
+The fine-tuned model retrieved nine relevant company–article pairs among the 30 slots in each pool. Sentence-level Precision@5 was .433 because multiple relevant sentences can come from one article. The article-level diagnostic groups the scored excerpts. The benchmark uses a fixed review budget, while the demo's TF-IDF queue omits items with zero keyword overlap.
+
 ## Training and limits
 
 The 261 rows with traceable sources split into 179 training, 37 validation, and 45 held-out sentences. Training produced 358 triplets. Over four epochs the training loss fell from .323 to .166. Validation nDCG@5 reached .512 at epoch three, which was the selected checkpoint.

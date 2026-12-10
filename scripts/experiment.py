@@ -10,7 +10,7 @@ from pathlib import Path
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-from scripts.benchmark import REVIEW_PATH, evaluate, reviewed_pool, weak_pool
+from scripts.benchmark import REVIEW_DATA_SHA256, REVIEW_PATH, evaluate, evaluate_articles, reviewed_pool, weak_pool
 from scripts.dataset import COMPANIES, DEFAULT_DATA, DEFAULT_SEED, ROOT, grouped_split, load_documents, query_text
 
 from scripts.rank import lexical_scores
@@ -96,7 +96,17 @@ def train(encoder, documents, validation, checkpoint, epochs, seed, batch_size):
     return {'triplets': len(examples), 'best_epoch': best['epoch'], 'epochs': history}
 
 
+def validate_default_review(csv, seed, review):
+    digest = hashlib.sha256(csv.read_bytes()).hexdigest()
+    if review and review.resolve() == REVIEW_PATH and (seed != DEFAULT_SEED or digest != REVIEW_DATA_SHA256):
+        raise ValueError('The published reviewed labels require the original FinER-ABSA CSV and seed 42. '
+                         'Use --weak-only or pass a review file for your data and split.')
+    return digest
+
+
 def experiment(args):
+    dataset_digest = validate_default_review(args.csv, args.seed, args.review)
+
     import torch
 
     from scripts.dataset import split_summary
@@ -119,19 +129,26 @@ def experiment(args):
     training = train(encoder, splits['train'], splits['validation'], args.checkpoint,
                      args.epochs, args.seed, args.batch_size)
     scores['finetuned_minilm'] = score_queries(test, encoder)
+    sentence_evaluation = {
+        name: {model: evaluate(pool, model_scores) for model, model_scores in scores.items()}
+        for name, pool in pools.items()
+    }
+    article_evaluation = {
+        name: {model: evaluate_articles(pools[name], evaluation, test)
+               for model, evaluation in methods.items()}
+        for name, methods in sentence_evaluation.items()
+    }
     results = {
         'source_records': count,
-        'dataset_sha256': hashlib.sha256(args.csv.read_bytes()).hexdigest(),
+        'dataset_sha256': dataset_digest,
         'seed': args.seed,
         'encoder': {'name': MODEL_NAME, 'revision': MODEL_REVISION},
         'environment': {'torch': str(torch.__version__), 'device': args.device,
                         'threads': args.threads, 'batch_size': args.batch_size},
         'splits': split_summary(splits),
         'training': training,
-        'evaluation': {
-            name: {model: evaluate(pool, model_scores) for model, model_scores in scores.items()}
-            for name, pool in pools.items()
-        },
+        'evaluation': sentence_evaluation,
+        'article_evaluation': article_evaluation,
         'elapsed_seconds': round(time.monotonic() - clock, 1),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -161,9 +178,10 @@ def main():
         parser.error('epochs, batch size and threads must be positive')
     if args.weak_only:
         args.review = None
-    elif args.seed != DEFAULT_SEED:
-        parser.error('The published review is tied to seed 42. Use --weak-only for another split.')
-    experiment(args)
+    try:
+        experiment(args)
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
 
 
 if __name__ == '__main__':

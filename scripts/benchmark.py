@@ -8,6 +8,7 @@ from pathlib import Path
 from scripts.dataset import COMPANIES, ROOT, grouped_split, load_documents
 
 REVIEW_PATH = ROOT / 'data/review_labels.csv'
+REVIEW_DATA_SHA256 = '4a53e81690c6ce194143cf1d897339a247d2b28d550afe88bd8f379fb65c1bdc'
 
 
 def weak_pool(documents):
@@ -81,7 +82,7 @@ def evaluate(pools, all_scores, k=5):
         ideal = sum(1 / math.log2(i + 2) for i in range(min(k, relevant)))
         by_company[company] = {
             'candidates': len(ranked), 'positives': relevant, 'implicit_positives': implicit,
-            'precision': hits / len(top),
+            'precision': hits / k,
             'recall': hits / relevant if relevant else None,
             'ndcg': dcg / ideal if ideal else None,
             'implicit_recall': implicit_hits / implicit if implicit else None,
@@ -94,6 +95,30 @@ def evaluate(pools, all_scores, k=5):
         macro[key] = sum(values) / len(values) if values else None
     return {'k': k, 'query_count': len(by_company), 'pair_count': sum(len(x) for x in pools.values()),
             'macro': macro, 'by_company': by_company}
+
+
+def evaluate_articles(pools, sentence_results, documents):
+    """Collapse ranked sentences to one result per source article group."""
+    group_ids = {}
+    group_by_sentence = {}
+    for doc in sorted(documents, key=lambda doc: doc.id):
+        group_by_sentence[doc.id] = group_ids.setdefault(doc.group, doc.id)
+
+    article_labels = {}
+    article_scores = {}
+    for company, result in sentence_results['by_company'].items():
+        labels = {}
+        scores = {}
+        for position, sentence in enumerate(result['ranking']):
+            group = group_by_sentence[sentence]
+            label = pools[company][sentence]
+            old = labels.setdefault(group, label)
+            if label == 'explicit' or (label == 'implicit' and old == 'unrelated'):
+                labels[group] = label
+            scores.setdefault(group, -position)
+        article_labels[company] = labels
+        article_scores[company] = scores
+    return evaluate(article_labels, article_scores, k=sentence_results['k'])
 
 
 if __name__ == '__main__':

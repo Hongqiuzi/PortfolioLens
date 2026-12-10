@@ -21,3 +21,9 @@
 - Sampled and reviewed 62 held-out query–sentence pairs before looking at the final model rankings. Logged the company labels and rationale by source row ID.
 - Ran four PyTorch epochs on CPU and used validation nDCG@5 to select the checkpoint. Repeated the run after replacing source-row tie ordering with a deterministic company–ID hash. The tie fix changed the TF-IDF reviewed score. The final output records the corrected benchmark.
 - Built the local CSV review workflow and saved a chart and machine-readable rankings generated from the run.
+
+## Regression audit
+
+- Reproduced missing ticker-only matches, zero-score entries in the queue, CSV errors from bad source URLs, and outdated results after input changed. Added browser checks for late responses, source-link recovery and export.
+- Confirmed zero overlap in source groups and normalized duplicate sentences across the original partitions. Added a corpus hash check for the bundled reviewed labels and fixed the Precision@5 denominator for short lists.
+- Reran all four epochs and verified the original sentence-level model rankings and metrics. Added a source-article diagnostic to show the effect of multiple relevant excerpts from the same article.
