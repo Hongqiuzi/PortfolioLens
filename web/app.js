@@ -2,6 +2,8 @@ const form = document.querySelector('#rank-form');
 const headlines = document.querySelector('#headlines');
 const query = document.querySelector('#query');
 const upload = document.querySelector('#upload');
+const model = document.querySelector('#model');
+const topK = document.querySelector('#top-k');
 const inputNote = document.querySelector('#input-note');
 const exportButton = document.querySelector('#export');
 const submit = document.querySelector('#submit');
@@ -10,47 +12,72 @@ const summary = document.querySelector('#summary');
 const results = document.querySelector('#results');
 let csv = null;
 let ranked = [];
+let inputRevision = 0;
+let sourceRequest = 0;
+
+function clearResults(message = 'Rank the current input to update the review queue.') {
+  ranked = [];
+  results.replaceChildren();
+  exportButton.hidden = true;
+  summary.textContent = message;
+  status.textContent = '';
+}
+
+function inputsChanged() {
+  inputRevision += 1;
+  clearResults();
+}
+
+for (const field of [query, model, topK]) {
+  field.addEventListener('input', inputsChanged);
+}
 
 function setCSV(content, filename) {
   csv = content;
   headlines.value = '';
   headlines.placeholder = filename;
   inputNote.textContent = filename + ' loaded. Paste text to replace it.';
+  inputsChanged();
 }
 
 document.querySelector('#demo').addEventListener('click', async () => {
+  const request = ++sourceRequest;
+  const revision = inputRevision;
   try {
     const response = await fetch('/demo.csv');
     if (!response.ok) throw new Error('Could not load the sample.');
-    setCSV(await response.text(), 'Synthetic sample');
-    query.value = 'Tesla TSLA';
-    status.textContent = '';
+    const content = await response.text();
+    if (request !== sourceRequest) return;
+    if (revision === inputRevision) query.value = 'Tesla TSLA';
+    setCSV(content, 'Synthetic sample');
   } catch (error) {
-    status.textContent = error.message;
+    if (request === sourceRequest) status.textContent = error.message;
   }
 });
 
 upload.addEventListener('change', async () => {
   const file = upload.files[0];
   if (!file) return;
+  upload.value = '';
+  const request = ++sourceRequest;
   if (file.size >= 2_000_000) {
     status.textContent = 'Choose a CSV smaller than 2 MB.';
-    upload.value = '';
     return;
   }
   try {
-    setCSV(await file.text(), file.name);
-    status.textContent = '';
+    const content = await file.text();
+    if (request === sourceRequest) setCSV(content, file.name);
   } catch {
-    status.textContent = 'Could not read that CSV.';
+    if (request === sourceRequest) status.textContent = 'Could not read that CSV.';
   }
-  upload.value = '';
 });
 
 headlines.addEventListener('input', () => {
+  sourceRequest += 1;
   csv = null;
   headlines.placeholder = 'Paste one headline per line';
   inputNote.textContent = 'CSV accepts text, headline or title, plus an optional URL.';
+  inputsChanged();
 });
 
 function renderResults(data) {
@@ -75,6 +102,12 @@ function renderResults(data) {
     }
     results.append(item);
   }
+  if (!ranked.length) {
+    summary.textContent = 'No keyword matches in ' + data.total
+      + ' unique items. Try a company name, add an alias, or choose MiniLM.';
+    exportButton.hidden = true;
+    return;
+  }
   const hidden = data.total - ranked.length;
   summary.textContent = 'Showing ' + ranked.length + ' of ' + data.total + ' unique items'
     + (hidden ? ' · ' + hidden + ' deferred' : '') + '.';
@@ -84,10 +117,8 @@ function renderResults(data) {
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   submit.disabled = true;
-  exportButton.hidden = true;
-  results.replaceChildren();
-  summary.textContent = 'Ranking your headlines…';
-  status.textContent = '';
+  const revision = inputRevision;
+  clearResults('Ranking your headlines…');
   try {
     const response = await fetch('/rank', {
       method: 'POST',
@@ -96,16 +127,18 @@ form.addEventListener('submit', async (event) => {
         query: query.value,
         content: csv ?? headlines.value,
         format: csv === null ? 'lines' : 'csv',
-        method: document.querySelector('#model').value,
-        top_k: Number(document.querySelector('#top-k').value)
+        method: model.value,
+        top_k: Number(topK.value)
       })
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error ?? 'Could not rank headlines.');
-    renderResults(data);
+    if (revision === inputRevision) renderResults(data);
   } catch (error) {
-    summary.textContent = 'Add headlines to see the highest-ranked matches.';
-    status.textContent = error.message;
+    if (revision === inputRevision) {
+      summary.textContent = 'Add headlines to see the highest-ranked matches.';
+      status.textContent = error.message;
+    }
   } finally {
     submit.disabled = false;
   }

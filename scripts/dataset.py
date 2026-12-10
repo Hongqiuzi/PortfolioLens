@@ -20,15 +20,16 @@ class Company:
     query: str
     names: tuple[str, ...]
     sector: str
+    tickers: tuple[str, ...]
 
 
 COMPANIES = (
-    Company('toyota', 'Toyota Toyota Motor Corporation TM', ('Toyota', 'Toyota Motor Corp'), 'auto'),
-    Company('gm', 'General Motors GM', ('General Motors Co', 'General Motors'), 'auto'),
-    Company('tesla', 'Tesla Tesla Inc TSLA', ('Tesla Inc', 'Tesla'), 'auto'),
-    Company('volkswagen', 'Volkswagen Volkswagen Group VW', ('Volkswagen Group', 'Volkswagen'), 'auto'),
-    Company('apple', 'Apple Apple Inc AAPL', ('Apple Inc',), 'technology'),
-    Company('nvidia', 'Nvidia Nvidia Corp NVDA', ('Nvidia Corp',), 'technology'),
+    Company('toyota', 'Toyota Toyota Motor Corporation TM', ('Toyota', 'Toyota Motor Corp'), 'auto', ('TM', '7203', '7203.T')),
+    Company('gm', 'General Motors GM', ('General Motors Co', 'General Motors'), 'auto', ('GM',)),
+    Company('tesla', 'Tesla Tesla Inc TSLA', ('Tesla Inc', 'Tesla'), 'auto', ('TSLA',)),
+    Company('volkswagen', 'Volkswagen Volkswagen Group VW', ('Volkswagen Group', 'Volkswagen'), 'auto', ('VW', 'VOW3', 'VOW3.DE')),
+    Company('apple', 'Apple Apple Inc AAPL', ('Apple Inc',), 'technology', ('AAPL',)),
+    Company('nvidia', 'Nvidia Nvidia Corp NVDA', ('Nvidia Corp',), 'technology', ('NVDA',)),
 )
 
 
@@ -43,6 +44,15 @@ class Document:
 
 def normalize(value):
     return ' '.join(unicodedata.normalize('NFKC', value).casefold().split())
+
+
+def expand_company_query(value):
+    key = normalize(value).removeprefix('$')
+    for company in COMPANIES:
+        aliases = (company.key, *company.names, *company.tickers)
+        if key in {normalize(alias) for alias in aliases}:
+            return company.query
+    return value
 
 
 def normalized_url(value):

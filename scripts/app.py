@@ -9,7 +9,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import urlsplit
 
-from scripts.dataset import ROOT
+from scripts.dataset import ROOT, expand_company_query
 from scripts.experiment import DEFAULT_CHECKPOINT
 from scripts.rank import lexical_scores
 
@@ -22,6 +22,17 @@ STATIC = {
     '/style.css': ('web/style.css', 'text/css; charset=utf-8'),
     '/demo.csv': ('data/demo.csv', 'text/csv; charset=utf-8'),
 }
+
+
+def source_url(value):
+    try:
+        source = urlsplit(value)
+        if source.scheme in {'https', 'http'} and source.hostname:
+            _ = source.port  # Validate an optional port.
+            return value
+    except ValueError:
+        pass
+    return ''
 
 
 def parse_articles(content, input_format):
@@ -37,21 +48,21 @@ def parse_articles(content, input_format):
         rows = ((line, '') for line in content.splitlines())
     else:
         raise ValueError('Choose one headline per line or CSV input.')
-    articles = []
-    seen = set()
+    articles = {}
     for text, url in rows:
         text, url = text.strip(), url.strip()
         key = ' '.join(text.casefold().split())
-        if not key or key in seen:
+        if not key:
             continue
-        seen.add(key)
-        source = urlsplit(url)
-        articles.append({'text': text, 'url': url if source.scheme in {'https', 'http'} and source.netloc else ''})
+        link = source_url(url)
+        article = articles.setdefault(key, {'text': text, 'url': link})
+        if not article['url']:
+            article['url'] = link
         if len(articles) > MAX_ARTICLES:
             raise ValueError(f'Use at most {MAX_ARTICLES:,} unique headlines or excerpts at a time.')
     if not articles:
         raise ValueError('Add at least one headline or excerpt.')
-    return articles
+    return list(articles.values())
 
 
 class Ranker:
@@ -98,11 +109,14 @@ class Ranker:
         if type(top_k) is not int or not 1 <= top_k <= 100:
             raise ValueError('Choose a result count between 1 and 100.')
         articles = parse_articles(content, payload.get('format'))
-        scores = self.score(method, query.strip(), [article['text'] for article in articles])
-        ranked = sorted(zip(articles, map(float, scores)), key=lambda pair: -pair[1])
+        company_query = expand_company_query(query.strip())
+        scores = self.score(method, company_query, [article['text'] for article in articles])
+        matches = [(article, float(score)) for article, score in zip(articles, scores)
+                   if method != 'tfidf' or score > 0]
+        matches.sort(key=lambda pair: -pair[1])
         return {
             'total': len(articles),
-            'results': [{**article, 'score': score} for article, score in ranked[:top_k]],
+            'results': [{**article, 'score': score} for article, score in matches[:top_k]],
         }
 
 
