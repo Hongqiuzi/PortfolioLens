@@ -83,6 +83,13 @@ class BriefTests(unittest.TestCase):
         self.assertEqual(brief['items'][0]['event'], '商用与定价')
         self.assertEqual(brief['recent'], 1)
 
+    def test_fund_marketing_does_not_pass_as_a_company_event(self):
+        from scripts.briefing import AI_CHANNELS
+        story = headline('云厂商资本开支高企，国产算力ETF长期成长确定性较强', 'fund-ad')
+        brief = build_brief('AI', lambda query: [story] if query == AI_CHANNELS[0].query else [], now=NOW)
+        self.assertEqual(brief['items'], [])
+        self.assertEqual(brief['seen'], 1)
+
     def test_custom_topic_uses_matching_news_and_rejects_punctuation_only(self):
         actual = headline('工业软件企业获新订单', 'software')
         unrelated = headline('高铁设备企业获新订单', 'other')
