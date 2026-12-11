@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>PortfolioLens · 中国 AI 市场简报</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/brief.css">
+  <script src="/brief.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="frame brand">Portfolio<span>Lens</span> <a class="nav-link" href="/review">模型实验</a></div>
+  </header>
+  <main class="frame brief">
+    <div class="intro">
+      <h1>中国 AI 市场简报</h1>
+      <p>追踪可能改变你对业务增长、采购需求或竞争格局判断的消息。</p>
+    </div>
+    <form class="panel watch" id="watch-form">
+      <div>
+        <label for="topic">关注板块或公司</label>
+        <input id="topic" name="topic" maxlength="80" required placeholder="例如 AIoT、海康威视、机器视觉" value="中国 AI">
+      </div>
+      <button class="primary" id="refresh" type="submit">刷新简报</button>
+    </form>
+    <div class="watch-presets" aria-label="快速切换观察范围">
+      <button type="button" class="secondary" data-topic="中国 AI">全部 AI</button>
+      <button type="button" class="secondary" data-topic="AIoT">AIoT / 海康</button>
+    </div>
+    <div class="brief-meta">
+      <h2 id="watch-title">中国 AI / AIoT</h2>
+      <p class="muted" id="feed-status" role="status" aria-live="polite"></p>
+    </div>
+    <ul id="channels" class="channels" aria-label="观察范围"></ul>
+    <section class="stories" id="stories" aria-label="新闻和影响说明"></section>
+    <p class="muted brief-note">简报筛选可能改变市场预期的事件。每条影响提示根据标题生成，点开报道或公告核对。</p>
+  </main>
+</body>
+</html>

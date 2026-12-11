@@ -1,0 +1,18 @@
+.brief { width: min(880px, 100% - 2rem); padding-bottom: 3rem; }
+.watch { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8rem; align-items: end; margin-bottom: .6rem; }
+.watch label { font-size: .95rem; }
+.watch .primary { margin: 0; padding: .65rem .9rem; font-size: .95rem; white-space: nowrap; }
+.watch-presets { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.brief-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+.channels { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .55rem 0 1rem; }
+.channels li { color: #365267; background: #e9f0f4; border: 1px solid #d7e3e9; border-radius: 4px; padding: .2rem .55rem; font-size: .875rem; }
+.stories { display: grid; gap: .7rem; }
+.story { padding: 1rem 1.15rem; border-left: 4px solid #a6c1cc; }
+.story.direct { border-left-color: #128374; }
+.story-meta { display: flex; flex-wrap: wrap; gap: .3rem .55rem; color: #52667a; font-size: .85rem; }
+.story-tag { color: #086b60; font-weight: 700; }
+.story h3 { font-size: 1.13rem; line-height: 1.45; margin: .35rem 0 .45rem; }
+.story p { color: #314a60; }
+.story-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: .45rem; font-size: .9rem; }
+.brief-note { margin-top: .8rem; }
+@media (max-width: 520px) { .watch { grid-template-columns: 1fr; } }

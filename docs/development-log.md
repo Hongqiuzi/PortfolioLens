@@ -27,3 +27,9 @@
 - Reproduced missing ticker-only matches, zero-score entries in the queue, CSV errors from bad source URLs, and outdated results after input changed. Added browser checks for late responses, source-link recovery and export.
 - Confirmed zero overlap in source groups and normalized duplicate sentences across the original partitions. Added a corpus hash check for the bundled reviewed labels and fixed the Precision@5 denominator for short lists.
 - Reran all four epochs and verified the original sentence-level model rankings and metrics. Added a source-article diagnostic to show the effect of multiple relevant excerpts from the same article.
+
+## China AI watchlist
+
+- The student clarified that opening the product should pull a China-first AI brief, including AIoT and Hikvision, with market relevance as the selection criterion.
+- Added live Chinese search and publisher feeds, headline date and source-health checks, duplicate removal, and event-level relevance notes. Tenders for general compute infrastructure and minor Hikvision purchases were reviewed as examples of noise.
+- Used a pinned Chinese BGE encoder to compare headlines with market-relevant event descriptions and background-news descriptions. The original MiniLM ranking benchmark remains the controlled course experiment. The live product ranks reading priority using headlines and is not a market-return backtest.

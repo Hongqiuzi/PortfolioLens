@@ -7,17 +7,22 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
+from scripts.briefing import DEFAULT_TOPIC, build_brief
 from scripts.dataset import ROOT, expand_company_query
 from scripts.experiment import DEFAULT_CHECKPOINT
+from scripts.market_model import MarketRanker
 from scripts.rank import lexical_scores
 
 MAX_BYTES = 2_000_000
 MAX_ARTICLES = 1000
 METHODS = ('tfidf', 'pretrained', 'finetuned')
 STATIC = {
-    '/': ('web/index.html', 'text/html; charset=utf-8'),
+    '/': ('web/brief.html', 'text/html; charset=utf-8'),
+    '/review': ('web/index.html', 'text/html; charset=utf-8'),
+    '/brief.js': ('web/brief.js', 'text/javascript; charset=utf-8'),
+    '/brief.css': ('web/brief.css', 'text/css; charset=utf-8'),
     '/app.js': ('web/app.js', 'text/javascript; charset=utf-8'),
     '/style.css': ('web/style.css', 'text/css; charset=utf-8'),
     '/demo.csv': ('data/demo.csv', 'text/csv; charset=utf-8'),
@@ -120,7 +125,12 @@ class Ranker:
         }
 
 
-def build_handler(ranker):
+def build_handler(ranker, briefing=None):
+    market_ranker = MarketRanker()
+    if briefing is None:
+        def briefing(topic):
+            return build_brief(topic, model=market_ranker)
+
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, payload, content_type):
             self.send_response(status)
@@ -134,7 +144,18 @@ def build_handler(ranker):
             self.send_bytes(status, json.dumps(value, allow_nan=False).encode(), 'application/json')
 
         def do_GET(self):
-            resource = STATIC.get(urlsplit(self.path).path)
+            url = urlsplit(self.path)
+            if url.path == '/brief':
+                try:
+                    topic = parse_qs(url.query, keep_blank_values=True).get('topic', [DEFAULT_TOPIC])[0]
+                    result = briefing(topic)
+                except ValueError as error:
+                    self.send_json(HTTPStatus.BAD_REQUEST, {'error': str(error)})
+                    return
+                status = HTTPStatus.SERVICE_UNAVAILABLE if result['status'] == 'unavailable' else HTTPStatus.OK
+                self.send_json(status, result)
+                return
+            resource = STATIC.get(url.path)
             if resource is None:
                 self.send_error(HTTPStatus.NOT_FOUND)
                 return
