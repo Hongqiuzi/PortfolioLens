@@ -4,7 +4,7 @@ PortfolioLens surfaces market-relevant China AI news, including AIoT, and shows 
 
 ## Open the China AI brief
 
-The home page automatically fetches recent Chinese articles through Google News search, IT之家, and 雷峰网. It starts with China AI, covering compute, models and commercialization, policy and capital, and AIoT. Use the AIoT / 海康 preset for the sector watch. The page displays the retrieval time, connected sources, and the number of articles published today before filtering.
+The home page automatically fetches recent Chinese articles through Google News search, IT之家, and 雷峰网. It starts with China AI, covering compute, models and commercialization, policy and capital, and AIoT. Use the AIoT / 海康 preset for the sector watch. The page displays the retrieval time, connected sources, and the number of articles published in the last 24 hours before filtering.
 
 The Chinese BGE model ranks current headlines by similarity to market-relevant events, informed by evidence cues such as contracts, earnings, and policy changes. Each result names the business assumption to check and links to its source. Market relevance here means relevance to the judgment a reader should revisit. The application estimates this from headlines and does not estimate returns. If model weights are unavailable, the page labels the rule-based mode.
 

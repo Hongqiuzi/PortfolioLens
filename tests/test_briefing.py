@@ -76,6 +76,13 @@ class BriefTests(unittest.TestCase):
         self.assertEqual(len(brief['items']), 1)
         self.assertEqual(brief['items'][0]['event_date'], '2026-12-03')
 
+    def test_standard_api_tier_is_pricing_and_not_regulation(self):
+        from scripts.briefing import AI_CHANNELS
+        launch = headline('阿里巴巴发布视频生成大模型，标准版API最低0.3元/秒', 'api')
+        brief = build_brief('AI', lambda query: [launch] if query == AI_CHANNELS[1].query else [], now=NOW)
+        self.assertEqual(brief['items'][0]['event'], '商用与定价')
+        self.assertEqual(brief['recent'], 1)
+
     def test_custom_topic_uses_matching_news_and_rejects_punctuation_only(self):
         actual = headline('工业软件企业获新订单', 'software')
         unrelated = headline('高铁设备企业获新订单', 'other')

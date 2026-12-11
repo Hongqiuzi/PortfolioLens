@@ -72,7 +72,7 @@ async function loadBrief() {
     }
     const model = brief.ranker === 'rules' ? '规则初筛' : '中文 BGE 模型排序';
     status.textContent = '近 ' + brief.days + ' 天 · 北京时间 ' + time + ' 获取 · ' + model;
-    const sourceText = '已连接 ' + brief.sources.join('、') + '。今日读取 ' + brief.today
+    const sourceText = '已连接 ' + brief.sources.join('、') + '。过去 24 小时读取 ' + brief.recent
       + ' 条候选资讯（筛选前）。';
     stories.append(element('p', sourceText
       + (brief.unavailable.length ? ' 部分查询暂未返回。' : ''), 'muted'));

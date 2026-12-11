@@ -101,11 +101,12 @@ EVENTS = (
      '核对交易条件、资金来源及对产能或竞争格局的实际影响。'),
     ('中标与签约', ('中标', '签约', '签订合同', '获订单', '新订单'), 5,
      '核对采购标的、参与企业、项目金额和付款条件，判断哪些企业有机会把需求变成收入。'),
-    ('政策与标准', ('政策', '标准', '监管', '资金支持', '专项资金', '行动计划', '产业基金', '出口许可', '出口限制'), 4,
+    ('政策与标准', ('政策', '国家标准', '行业标准', '国际标准', '地方标准', '新标准', '标准正式发布',
+     '监管', '资金支持', '专项资金', '行动计划', '产业基金', '出口许可', '出口限制'), 4,
      '关注政策是否有预算、执行时间和适用范围，这些决定它能否转化为采购。'),
     ('订单与交付', ('交付', '投产', '订单', '出货', '扩产', '产能', '资本开支', '搭建'), 4,
      '核对交付对象、数量和时间，区分试点、批量采购和需求预测。'),
-    ('商用与定价', ('商用', '商业化', '推理部署', '降价', '涨价', '签约客户', '付费用户', '合作部署', '上线api'), 4,
+    ('商用与定价', ('商用', '商业化', '推理部署', '降价', '涨价', '签约客户', '付费用户', '合作部署', '上线api', 'api最低', '元/秒', 'api定价'), 4,
      '关注付费使用、推理成本和价格变化，核对是否已落地、是否有客户或财务数据披露。'),
     ('招采与改造', ('采购', '招标', '改造', '预算'), 3,
      '先看预算、设备清单和采购阶段，再跟踪中标方与合同进展。'),
@@ -287,7 +288,7 @@ def unique_stories(candidates):
     return stories
 
 
-def rank_by_market_relevance(candidates, model):
+def rank_by_market_relevance(candidates, model, now):
     if not candidates or model is None:
         return candidates, 'rules'
     try:
@@ -298,7 +299,9 @@ def rank_by_market_relevance(candidates, model):
     for (item, (direct, strength, source, date), group), margin in zip(candidates, margins, strict=True):
         if margin < -0.065 and not item['verification_url']:
             continue
-        priority = strength + 15 * margin + 0.5 * direct
+        days_old = max(0, (now - date).total_seconds() / 86400)
+        recency = max(0, 1 - days_old / 7)
+        priority = strength + 15 * margin + 0.5 * direct + recency
         ranked.append((item, (priority, source, date), group))
     return ranked, 'bge-small-zh-v1.5'
 
@@ -314,6 +317,7 @@ def build_brief(topic, fetch=None, now=None, model=None):
     candidates = []
     failed = []
     today = set()
+    recent = set()
     seen = set()
     publishers = PUBLISHERS if fetch is None and aiot else ()
     fetch_search = fetch or fetch_headlines
@@ -332,13 +336,15 @@ def build_brief(topic, fetch=None, now=None, model=None):
                 if not lower <= article.published <= upper:
                     continue
                 seen.add(article.url)
+                if article.published >= timestamp - timedelta(hours=24):
+                    recent.add(article.url)
                 if article.published.astimezone(CHINA_TIME).date() == timestamp.astimezone(CHINA_TIME).date():
                     today.add(article.url)
                 for category in (channel,) if channel else channels:
                     details = story_details(article, category, aiot)
                     if details:
                         candidates.append(details)
-    ranked_candidates, mode = rank_by_market_relevance(candidates, model)
+    ranked_candidates, mode = rank_by_market_relevance(candidates, model, timestamp)
     stories = unique_stories(ranked_candidates)
     if display == DEFAULT_TOPIC:
         counts = Counter()
@@ -351,7 +357,7 @@ def build_brief(topic, fetch=None, now=None, model=None):
         stories = diverse
     return {
         'topic': display, 'fetched_at': timestamp.isoformat(), 'days': DAYS, 'seen': len(seen),
-        'today': len(today), 'ranker': mode, 'sources': list(dict.fromkeys(active_sources)),
+        'today': len(today), 'recent': len(recent), 'ranker': mode, 'sources': list(dict.fromkeys(active_sources)),
         'channels': [channel.name for channel in channels], 'unavailable': failed,
         'status': 'unavailable' if not active_sources else 'partial' if failed else 'live',
         'items': stories[:MAX_ITEMS],
