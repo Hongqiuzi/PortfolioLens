@@ -16,7 +16,6 @@ from scripts.dataset import normalize
 FEED_URL = 'https://news.google.com/rss/search'
 DAYS = 14
 MAX_FEED_BYTES = 2_000_000
-MAX_ITEMS = 9
 DEFAULT_TOPIC = '中国 AI / AIoT'
 AIOT_TOPIC = '国内 AIoT / 海康威视'
 AI_ALIASES = {'ai', '中国ai', '国内ai', '中国 ai', '国内 ai', '人工智能', normalize(DEFAULT_TOPIC)}
@@ -33,10 +32,23 @@ SOURCE_RANK = ('巨潮资讯', '中国政府采购网', '证券时报', '证券�
 MARKET_NOISE = ('盘中涨', '盘中跌', '融资买入', '融券卖出', '龙虎榜', '成交额', '主力资金', '技术分析', '估值百分位', '买入评级', '股东户数', '采购节', '倒计时', '展会前瞻',
                 '换来了什么', '改造必看', '一文回顾', '全行业智能安全应用大会',
                 '不负众望', '加入工信部', '爆款', '手机评测', '产品体验',
-                '长期成长确定性', '值得关注的概念股', '资金借道etf', '融资结构之“优”')
+                '长期成长确定性', '值得关注的概念股', '资金借道etf', '融资结构之“优”', '把握产业机遇', '强势行情',
+                '盘中异动', '概念炒作')
 NOISY_SOURCES = ('moomoo', '股吧', '微博', '雪球')
 FOREIGN_FOCUS = ('美国监控', '美国市场', '北美市场', '海外收入', '退出美国', '国会禁令', '美股', '香港市场')
 COMPUTE_ONLY = ('ai基础设施工程', '算力网络设备', '智算中心', 'gpu服务器', '两万卡')
+CAUTION_TERMS = (
+    '需求放缓', '需求不及预期', '下调预期', '下调指引', '削减资本开支', '压缩预算',
+    '订单取消', '取消订单', '交付延迟', '延期交付', '终止分拆', '撤回上市', '撤回ipo',
+    '出口管制', '出口限制', '限制出口', '收紧出口', '价格战', '盈利承压', '毛利率下滑',
+    '利润下滑', '营收下滑', '商业化放缓', '暂停采购', '招标终止',
+)
+MODEL_COMPANIES = ('阿里', '腾讯', '字节', '百度', '智谱', 'deepseek', 'minimax', '商汤', '快手')
+PUBLISHER_FAMILIES = {
+    '新浪': ('新浪', 'sina'), '搜狐': ('搜狐', 'sohu'), '腾讯': ('腾讯', 'tencent'),
+    '网易': ('网易', 'netease'), '凤凰': ('凤凰', 'ifeng'),
+}
+FINGERPRINT_QUANTITY = r'\d+(?:\.\d+)?\s*(?:亿元|万元|元/秒|元|分钟|秒|%)'
 VIDEO_SPECIFIC = ('视频感知', '视频监控', '门禁', '视频分析', '智能安防', '边缘侧', '安防设备', '物联感知')
 
 
@@ -45,6 +57,7 @@ class Channel:
     name: str
     query: str
     terms: tuple[str, ...]
+    challenge_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -95,6 +108,22 @@ AI_CHANNELS = (
     ),
 )
 
+AI_RISK = Channel(
+    'AI 需求与供应约束',
+    '("国产算力" OR "AI芯片" OR "大模型" OR "人工智能") '
+    '(出口管制 OR 出口限制 OR 需求放缓 OR 下调指引 OR 商业化放缓 OR 价格战 OR 削减资本开支)',
+    ('算力', 'ai芯片', '大模型', '人工智能', 'ai应用'),
+    challenge_only=True,
+)
+AIOT_RISK = Channel(
+    'AIoT 经营风险',
+    '("海康威视" OR "海康机器人" OR "机器视觉" OR "智慧园区" OR "智能安防") '
+    '(需求放缓 OR 订单取消 OR 交付延迟 OR 下调指引 OR 终止分拆 OR 撤回上市 OR 压缩预算 OR 招标终止)',
+    COMPANY_TERMS + ('机器视觉', '智慧园区', '智能安防', '智能物联'),
+    challenge_only=True,
+)
+
+
 EVENTS = (
     ('财报与业绩', ('财报', '季度报告', '半年报', '年报', '业绩预告', '净利润', '营收', '毛利率', '业绩'), 6,
      '复核收入、利润率、现金流和分业务增速，看原有的增长预期是否还成立。'),
@@ -121,15 +150,16 @@ def _contains(text, words):
 def watch_channels(topic):
     key = normalize(topic)
     if key in AI_ALIASES:
-        return DEFAULT_TOPIC, AI_CHANNELS + CHANNELS
+        return DEFAULT_TOPIC, AI_CHANNELS + CHANNELS + (AI_RISK, AIOT_RISK)
     if key in AIOT_ALIASES:
-        return AIOT_TOPIC, CHANNELS
+        return AIOT_TOPIC, CHANNELS + (AIOT_RISK,)
     safe_topic = re.sub(r'[^\w\s+&/-]', ' ', topic, flags=re.UNICODE).strip()
     if not safe_topic:
         raise ValueError('请输入板块或公司，例如「AIoT」或「海康威视」。')
     terms = (normalize(safe_topic),)
     query = f'"{safe_topic}" (公告 OR 采购 OR 中标 OR 订单 OR 业绩 OR 政策 OR 交付 OR 并购)'
-    return safe_topic, (Channel('板块及公司动态', query, terms),)
+    risk_query = f'"{safe_topic}" (需求放缓 OR 订单取消 OR 交付延迟 OR 下调指引 OR 压缩预算 OR 价格战)'
+    return safe_topic, (Channel('板块及公司动态', query, terms), Channel('板块风险', risk_query, terms, challenge_only=True))
 
 
 def fetch_headlines(query):
@@ -200,6 +230,12 @@ def story_details(article, channel, aiot):
     if (not _contains(title, channel.terms) or _contains(title, MARKET_NOISE)
             or _contains(normalize(article.source), NOISY_SOURCES)):
         return
+    export_constraint = re.search(r'收紧[^，。；：]{0,16}出口许可|出口许可[^，。；：]{0,8}收紧', title)
+    challenge = _contains(title, CAUTION_TERMS) or export_constraint is not None
+    if channel.challenge_only and not challenge:
+        return
+    if aiot and re.search(r'(?<![a-z])etf(?![a-z])', title):
+        return
     direct = aiot and _contains(title, COMPANY_TERMS)
     if aiot and channel in CHANNELS and _contains(title, FOREIGN_FOCUS):
         return
@@ -210,7 +246,10 @@ def story_details(article, channel, aiot):
         if _contains(title, terms):
             break
     else:
-        return
+        if not challenge:
+            return
+        name, strength = '经营与供应约束', 4
+        reason = '核对约束的适用范围、时间和实际影响，跟踪订单、收入预期或交付计划是否因此调整。'
 
     if direct and name in {'中标与签约', '招采与改造'} and not substantial_bid(title):
         return
@@ -244,17 +283,20 @@ def story_details(article, channel, aiot):
     elif aiot and channel.name == '机器视觉与工业自动化':
         reason += ' 对照海康机器人的工业相机、视觉检测或工厂物流业务，核对产品和客户是否重叠。'
 
+    if challenge and not proof_url:
+        reason += ' 检查是否有公告、客户反馈或后续数据支持这个风险信号。'
+
     source_weight = next(
         (len(SOURCE_RANK) - i for i, name in enumerate(SOURCE_RANK) if name in article.source), 0
     )
     return {
         'title': article.title, 'source': article.source, 'published': article.published.isoformat(),
         'url': article.url, 'channel': channel.name, 'relation': relation, 'event': name,
-        'impact': reason, 'verification_url': proof_url, 'event_date': event_date,
+        'impact': reason, 'verification_url': proof_url, 'event_date': event_date, 'challenge': challenge,
         'thesis': {
             '财报与业绩': '盈利预期', '资本与竞争': '融资与竞争格局', '中标与签约': '收入可见度',
             '政策与标准': '政策与采购条件', '订单与交付': '需求与产能', '商用与定价': '变现与成本',
-            '招采与改造': '需求与预算',
+            '招采与改造': '需求与预算', '经营与供应约束': '经营约束',
         }[name],
     }, (int(direct), strength, source_weight, article.published), group_key
 
@@ -270,7 +312,23 @@ def related_title(left, right):
     if a and b and len(a & b) / len(a | b) >= 0.70:
         return True
     common = SequenceMatcher(None, left_text, right_text, autojunk=False).find_longest_match().size
-    return common >= 14 and common >= 0.70 * min(len(left_text), len(right_text))
+    if common >= 14 and common >= 0.70 * min(len(left_text), len(right_text)):
+        return True
+    left, right = normalize(left), normalize(right)
+    products = set(re.findall(r'[a-z][a-z0-9-]{4,}', left)) & set(re.findall(r'[a-z][a-z0-9-]{4,}', right))
+    quantities = set(re.findall(FINGERPRINT_QUANTITY, left)) & set(re.findall(FINGERPRINT_QUANTITY, right))
+    return bool(products and quantities)
+
+
+def same_model_launch(left, right):
+    left, right = normalize(left), normalize(right)
+    if '模型' not in left or '模型' not in right or not any(
+        company in left and company in right for company in MODEL_COMPANIES
+    ):
+        return False
+    duration = r'\d+(?:\.\d+)?\s*(?:秒|分钟)(?!钟?/)'
+    shared_duration = set(re.findall(duration, left)) & set(re.findall(duration, right))
+    return bool(shared_duration and _contains(left + right, ('发布', '推出', '上线')))
 
 
 def unique_stories(candidates):
@@ -280,7 +338,13 @@ def unique_stories(candidates):
     for item, _, group in sorted(candidates, key=lambda row: row[1], reverse=True):
         if item['url'] in seen_urls or (group and group in seen_groups):
             continue
-        if any(item['event'] == row['event'] and related_title(item['title'], row['title']) for row in stories):
+        published = datetime.fromisoformat(item['published'])
+        if any(
+            abs(published - datetime.fromisoformat(row['published'])) <= timedelta(days=3)
+            and ((item['event'] == row['event'] and related_title(item['title'], row['title']))
+                 or same_model_launch(item['title'], row['title']))
+            for row in stories
+        ):
             continue
         seen_urls.add(item['url'])
         if group:
@@ -305,6 +369,43 @@ def rank_by_market_relevance(candidates, model, now):
         priority = strength + 15 * margin + 0.5 * direct + recency
         ranked.append((item, (priority, source, date), group))
     return ranked, 'bge-small-zh-v1.5'
+
+
+def select_daily_items(stories, now, diversify):
+    """Reserve space for recent challenges and show older context separately."""
+    today = now.astimezone(CHINA_TIME).date()
+    groups = {'fresh': [], 'challenge': [], 'background': []}
+    for story in stories:
+        if story['event_date']:
+            days_old = (today - datetime.fromisoformat(story['event_date']).date()).days
+            fresh, recent = days_old <= 1, days_old <= 7
+        else:
+            age = now - datetime.fromisoformat(story['published'])
+            fresh, recent = age <= timedelta(hours=48), age <= timedelta(days=7)
+        if story['challenge'] and recent:
+            groups['challenge'].append(story)
+        else:
+            groups['fresh' if fresh else 'background'].append(story)
+
+    channels = Counter()
+    publishers = Counter()
+    selected = {}
+    for section, limit in (('challenge', 2), ('fresh', 5), ('background', 2)):
+        selected[section] = []
+        for story in groups[section]:
+            channel = story['channel']
+            source = normalize(story['source'])
+            publisher = next(
+                (name for name, aliases in PUBLISHER_FAMILIES.items() if source.startswith(aliases)), source
+            )
+            if diversify and (channels[channel] >= 3 or publishers[publisher] >= 2):
+                continue
+            channels[channel] += 1
+            publishers[publisher] += 1
+            selected[section].append({**story, 'section': section})
+            if len(selected[section]) == limit:
+                break
+    return selected['fresh'] + selected['challenge'] + selected['background']
 
 
 def build_brief(topic, fetch=None, now=None, model=None):
@@ -346,20 +447,11 @@ def build_brief(topic, fetch=None, now=None, model=None):
                     if details:
                         candidates.append(details)
     ranked_candidates, mode = rank_by_market_relevance(candidates, model, timestamp)
-    stories = unique_stories(ranked_candidates)
-    if display == DEFAULT_TOPIC:
-        counts = Counter()
-        diverse = []
-        for item in stories:
-            channel = item['channel']
-            if counts[channel] < 3:
-                diverse.append(item)
-                counts[channel] += 1
-        stories = diverse
+    items = select_daily_items(unique_stories(ranked_candidates), timestamp, display == DEFAULT_TOPIC)
     return {
         'topic': display, 'fetched_at': timestamp.isoformat(), 'days': DAYS, 'seen': len(seen),
         'today': len(today), 'recent': len(recent), 'ranker': mode, 'sources': list(dict.fromkeys(active_sources)),
         'channels': [channel.name for channel in channels], 'unavailable': failed,
         'status': 'unavailable' if not active_sources else 'partial' if failed else 'live',
-        'items': stories[:MAX_ITEMS],
+        'items': items,
     }

@@ -7,6 +7,10 @@
 .channels { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; padding: 0; margin: .55rem 0 1rem; }
 .channels li { color: #365267; background: #e9f0f4; border: 1px solid #d7e3e9; border-radius: 4px; padding: .2rem .55rem; font-size: .875rem; }
 .stories { display: grid; gap: .7rem; }
+.story-group { display: grid; gap: .65rem; margin-top: .65rem; }
+.story-group h2 { font-size: 1.06rem; }
+.story-group.challenge h2 { color: #815219; }
+.story-group.challenge .story { border-left-color: #b98233; }
 .story { padding: 1rem 1.15rem; border-left: 4px solid #a6c1cc; }
 .story.direct { border-left-color: #128374; }
 .story-meta { display: flex; flex-wrap: wrap; gap: .3rem .55rem; color: #52667a; font-size: .85rem; }

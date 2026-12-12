@@ -4,15 +4,25 @@ PortfolioLens surfaces market-relevant China AI news, including AIoT, and shows 
 
 ## Open the China AI brief
 
-The home page automatically fetches recent Chinese articles through Google News search, IT之家, and 雷峰网. It starts with China AI, covering compute, models and commercialization, policy and capital, and AIoT. Use the AIoT / 海康 preset for the sector watch. The page displays the retrieval time, connected sources, and the number of articles published in the last 24 hours before filtering.
+### Windows x64
 
-The Chinese BGE model ranks current headlines by similarity to market-relevant events, informed by evidence cues such as contracts, earnings, and policy changes. Each result names the business assumption to check and links to its source. Market relevance here means relevance to the judgment a reader should revisit. The application estimates this from headlines and does not estimate returns. If model weights are unavailable, the page labels the rule-based mode.
+1. [Download the ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip) and extract it.
+2. Double-click `Start_PortfolioLens.cmd` in the extracted folder. The launcher checks and installs its pinned uv executable locally, then creates the app's Python 3.12 environment from the lockfile. Leave this window open while using the brief.
+3. The app opens `http://127.0.0.1:8000/` in your default browser. The initial setup requires internet access to download Python, CPU PyTorch, packages, and the Chinese model. Each brief refresh requires a network connection to the news feeds.
+
+### Other environments with uv
 
 ```bash
-uv run --locked --extra experiment python -m scripts.app
+uv run --locked --extra experiment python -m scripts.app --open-browser
 ```
 
-Open `http://127.0.0.1:8000/`. The first model run downloads the pinned Chinese checkpoint. The brief fetches on page load or refresh. The browser remembers the selected topic.
+The brief fetches on page load or refresh. It defaults to China AI, with coverage of compute, commercialization, policy, and AIoT. Use the AIoT / 海康 preset for a narrower watch, or enter a company or sector. The browser remembers the chosen topic.
+
+- **Fresh events** include reports from the last 48 hours. A verified event date takes precedence over a new report's timestamp. The page shows the number of candidates published in the last 24 hours and names failed feeds or queries.
+- **Challenges to a working view** use separate searches for developments such as cancelled orders, reduced guidance, and export constraints. The queue makes room for up to two relevant signals from the preceding week. Related older events appear in background. The default scope also limits repetition by publisher and topic.
+- **Evidence** shows the report link and marks entries without a separately verified source. The Chinese BGE model scores headline similarity to economic events in PyTorch. Rules apply evidence cues such as contracts, earnings, and policy changes and supply a clearly labeled fallback.
+
+The brief estimates which headlines merit reviewing for implications to demand, margins, or competition. Its ranking has not been validated on a labeled Chinese test set or against market returns. The controlled MiniLM experiment below evaluates a related English task. A separate, date-held-out Chinese evaluation can compare chronological ordering, event rules and BGE using event Precision@5 and coverage of relevant contrary evidence.
 
 ## Run the controlled ranking demo
 

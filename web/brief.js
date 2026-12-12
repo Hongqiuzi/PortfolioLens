@@ -37,6 +37,7 @@ function showItem(item) {
     element('span', item.source)
   );
   if (item.event_date) meta.append(element('span', '事件 ' + item.event_date));
+  if (!item.verification_url) meta.append(element('span', '待核对'));
   const sourceLinks = element('div', '', 'story-links');
   if (item.verification_url) sourceLinks.append(link('查看已核对的来源', item.verification_url));
   sourceLinks.append(link('查看报道', item.url));
@@ -71,16 +72,30 @@ async function loadBrief() {
       return;
     }
     const model = brief.ranker === 'rules' ? '规则初筛' : '中文 BGE 模型排序';
-    status.textContent = '近 ' + brief.days + ' 天 · 北京时间 ' + time + ' 获取 · ' + model;
+    status.textContent = '北京时间 ' + time + ' 获取 · ' + model;
+    if (brief.status === 'partial') status.textContent += ' · 部分来源不可用';
     const sourceText = '已连接 ' + brief.sources.join('、') + '。过去 24 小时读取 ' + brief.recent
       + ' 条候选资讯（筛选前）。';
     stories.append(element('p', sourceText
-      + (brief.unavailable.length ? ' 部分查询暂未返回。' : ''), 'muted'));
+      + (brief.unavailable.length ? ' 暂未返回：' + brief.unavailable.join('、') + '。' : ''), 'muted'));
     if (!brief.items.length) {
       stories.append(element('p', '本次未筛到足够相关的近期事件。', 'panel'));
       return;
     }
-    stories.append(...brief.items.map(showItem));
+    const sections = [
+      ['fresh', '近 48 小时值得看', '近 48 小时暂未筛到符合条件的常规事件。'],
+      ['challenge', '可能挑战原有判断', '本次暂未找到足够相关的风险或约束信号。'],
+      ['background', '背景与追踪', ''],
+    ];
+    for (const [key, label, empty] of sections) {
+      const entries = brief.items.filter(item => item.section === key);
+      if (!entries.length && !empty) continue;
+      const section = element('section', '', 'story-group ' + key);
+      section.append(element('h2', label));
+      if (entries.length) section.append(...entries.map(showItem));
+      else section.append(element('p', empty, 'muted'));
+      stories.append(section);
+    }
   } catch (error) {
     if (error.name !== 'AbortError' && request === pending) {
       status.textContent = '获取失败。';
