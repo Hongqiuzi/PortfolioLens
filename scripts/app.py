@@ -3,6 +3,7 @@ import argparse
 import csv
 import io
 import json
+import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -192,12 +193,16 @@ def build_handler(ranker, briefing=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--open-browser', action='store_true', help='Open the brief after the server binds.')
     parser.add_argument('--base-model', type=Path)
     parser.add_argument('--checkpoint', type=Path, default=DEFAULT_CHECKPOINT)
     args = parser.parse_args()
     ranker = Ranker(args.base_model, args.checkpoint)
     with ThreadingHTTPServer(('127.0.0.1', args.port), build_handler(ranker)) as server:
-        print(f'PortfolioLens running at http://127.0.0.1:{server.server_port}', flush=True)
+        url = f'http://127.0.0.1:{server.server_port}/'
+        print(f'PortfolioLens running at {url}', flush=True)
+        if args.open_browser and not webbrowser.open_new_tab(url):
+            print(f'Open {url} in your browser.', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:
