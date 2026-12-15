@@ -402,7 +402,7 @@
     }
   ],
   "data_sha256": "cd406cbed00332503ccabf714a7e1daa4004c28eb34b59efb3a01343fa08351e",
-  "briefing_py_sha256": "fe82619abe309ea34cb101239ef297b8383dcf8480a40de24d0d5b75871fdb7e",
+  "briefing_py_sha256": "bc02a377aa80a539aaf205aa4bf4637fae4ed55c6bc651cb63aafed1421ca847",
   "market_model_py_sha256": "e2c4c10475795520dfa0c270b6057a4eaaabccb005e2218f8358fd92dd133959",
   "python_version": "3.12.16",
   "packages": {
