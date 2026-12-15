@@ -23,6 +23,12 @@ The benchmark reports macro Precision@5, Recall@5, nDCG@5, and Recall@5 for impl
 
 The bundled review labels are tied to the pinned CSV byte hash and seed 42. For a different corpus or split, use `--weak-only` or provide compatible reviewed labels with `--review`.
 
+## Live English market brief
+
+The English edition reads [Google News US English RSS search](https://news.google.com/?hl=en-US&gl=US&ceid=US:en) and checks public technology feeds from [CNBC](https://www.cnbc.com/id/19854910/device/rss/rss.html), [TechCrunch](https://techcrunch.com/feed/), and [BBC](https://feeds.bbci.co.uk/news/technology/rss.xml). The selected preset, company, or custom topic determines the search and the local headline screen. Google News is an aggregator; its many publisher labels do not prove that reports are independent. Continuity varies by feed and network.
+
+The app is a title-based, local rule ranker with source links and a bounded reading queue. It does not translate the Chinese feed, run MiniLM in live mode, verify all sources, or predict price movements. No data or labeled metric from the English FinER-ABSA experiment or Chinese BGE pilot has been applied to the live English feed. English and Chinese cached briefs are kept separately.
+
 ## Live China AI brief
 
 On load, the app reads [Google News Chinese RSS search](https://news.google.com/?hl=zh-CN&gl=CN&ceid=CN:zh-Hans) and the publisher feeds from [IT之家](https://www.ithome.com/rss/) and [雷峰网](https://www.leiphone.com/feed). It ranks titles with [BAAI/bge-small-zh-v1.5](https://huggingface.co/BAAI/bge-small-zh-v1.5/tree/7999e1d3359715c523056ef9478215996d62a620) and event rules. The page links to individual articles and, where available, to a separately checked source. Feed search results, publication times, and publisher names can reflect syndication. The app uses a verified event date when one is available. A candidate count measures articles the feeds returned, so it is distinct from the number of unique market events.

@@ -6,7 +6,7 @@
 
 1. [Download the ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip) and extract it completely.
 2. Double-click `Start_PortfolioLens.cmd` and leave its window open. It opens the app at [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
-3. The English brief loads automatically. Choose **AI chips**, **Cloud & software**, **Cybersecurity**, **EV & mobility**, or the broader **AI & technology** brief. Enter a company such as **NVIDIA** or a different sector to follow it instead. Your selection is saved in this browser. Switch to **中文** for the separate China AI and AIoT/Hikvision edition.
+3. The English brief loads automatically. Choose **AI chips**, **Cloud & software**, **Cybersecurity**, **EV & mobility**, or the broader **AI & technology** brief. Enter a company such as **NVIDIA** or a different sector to follow it instead. The browser remembers your last selection in each language. Use **Save watch** to keep a shortlist of topics to revisit. Switch to **中文** for the separate China AI and AIoT/Hikvision edition.
 
 Internet access is needed for first setup and a live news refresh. The base English brief needs no model download. See [Windows startup and troubleshooting](docs/windows.md). `Start_PortfolioLens.cmd --with-bge` enables the optional Chinese BGE comparison; it does not change English live ranking.
 

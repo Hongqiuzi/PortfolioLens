@@ -14,10 +14,10 @@ from scripts.brief_history import BriefHistory
 from scripts.briefing import DEFAULT_TOPIC, build_brief
 from scripts.dataset import ROOT, expand_company_query
 from scripts.experiment import DEFAULT_CHECKPOINT
+from scripts.global_brief import GLOBAL_DEFAULT_TOPIC, build_global_brief
 from scripts.market_model import MarketRanker
 from scripts.rank import lexical_scores
 
-ENGLISH_DEFAULT_TOPIC = 'AI & technology'
 MAX_BYTES = 2_000_000
 MAX_ARTICLES = 1000
 METHODS = ('tfidf', 'pretrained', 'finetuned')
@@ -141,8 +141,6 @@ def build_handler(ranker, briefing=None, *, english_briefing=None, rules_only=Fa
         english_history = BriefHistory(BriefHistory().directory / 'en') if history else None
 
         def english_briefing(topic):
-            from scripts.global_brief import build_global_brief
-
             return build_global_brief(topic, history=english_history)
 
     class Handler(BaseHTTPRequestHandler):
@@ -169,7 +167,7 @@ def build_handler(ranker, briefing=None, *, english_briefing=None, rules_only=Fa
                     language = query.get('lang', ['zh'])[0]
                     if language not in {'en', 'zh'}:
                         raise ValueError('Choose lang=en or lang=zh.')
-                    default_topic = ENGLISH_DEFAULT_TOPIC if language == 'en' else DEFAULT_TOPIC
+                    default_topic = GLOBAL_DEFAULT_TOPIC if language == 'en' else DEFAULT_TOPIC
                     topic = query.get('topic', [default_topic])[0]
                     fetch_brief = english_briefing if language == 'en' else briefing
                     result = {**fetch_brief(topic), 'language': language}
