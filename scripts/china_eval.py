@@ -29,7 +29,6 @@ ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_EVENTS = ROOT / 'data/china_eval_events.csv'
 REQUIRED = {'snapshot_at', 'event_id', 'headline', 'published_at', 'source_url',
             'label', 'risk_relevant', 'rationale'}
-SIGNAL_WEIGHT = 15.0
 MARGIN_FLOOR = -0.065
 KNOWN_EXAMPLES = {'hikrobot-spin-off-withdrawal-20261211', 'pboc-ai-financing-20261203'}
 CHRONO = 'chronology'
@@ -146,11 +145,6 @@ def freeze(snapshot, events, topic):
     return shortlist, sorted(known), screened
 
 
-def priority(signal, snapshot, margin=0.0):
-    age = max(0.0, (snapshot - signal.published).total_seconds() / 86400)
-    return signal.strength + 0.5 * signal.direct + max(0.0, 1 - age / 7) + SIGNAL_WEIGHT * margin
-
-
 def rank(snapshot, frozen, method, margins=None):
     if method == CHRONO:
         return sorted(frozen, key=lambda rid: (-frozen[rid].published.timestamp(), tie_id(rid)))
@@ -159,10 +153,14 @@ def rank(snapshot, frozen, method, margins=None):
     if method != RULES and margins is None:
         raise ValueError('BGE ranking requires real margins')
     retained = [rid for rid in frozen if method != FLOOR or margins[rid] >= MARGIN_FLOOR]
-    return sorted(retained, key=lambda rid: (
-        -priority(frozen[rid], snapshot, 0.0 if method == RULES else margins[rid]),
-        -frozen[rid].source, -frozen[rid].published.timestamp(), tie_id(rid)
-    ))
+
+    def rank_key(rid):
+        signal = frozen[rid]
+        margin = 0.0 if method == RULES else margins[rid]
+        score = briefing.priority_score(signal.direct, signal.strength, signal.published, snapshot, margin)
+        return -score, -signal.source, -signal.published.timestamp(), tie_id(rid)
+
+    return sorted(retained, key=rank_key)
 
 
 def dcg(labels):
@@ -262,7 +260,8 @@ def eval_events(events, topic, k=5, model=None):
         'rules': 'Same headline prefilter and unique event IDs across all methods; known tuned examples omitted',
         'timing': 'China standard time; if an eligible day includes date-only items, all items that day tie in chronology',
         'limits': 'Not a test of RSS discovery, daily quotas, independent label agreement, or future market returns',
-        'ablation': {'semantic_weight': SIGNAL_WEIGHT, 'margin_floor': MARGIN_FLOOR},
+        'ablation': {'shared_score': 'production priority_score; rules use margin=0',
+                     'margin_floor': MARGIN_FLOOR},
         'model': {'name': MODEL, 'revision': REVISION, 'device': 'cpu', 'status': model_status,
                   'error_type': model_error},
         'macro_by_snapshot': {method: macro(rows) for method, rows in totals.items()},
