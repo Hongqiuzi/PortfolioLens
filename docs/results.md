@@ -23,6 +23,12 @@ Scores are macro-averaged across the six company queries. Implicit recall averag
 - On the reviewed pool, both MiniLM models found all 13 relevant pairs within the first five per company. Fine-tuning moved a relevant Volkswagen example from second to third in the broad pool and switched two unrelated EV items at the head of Tesla's reviewed queue. The Tesla example associated with the Shanghai Model 3 factory `S0134` was third for both MiniLM models in the reviewed pool. TF-IDF promoted an incidental Tesla reference in Nvidia's stock-split news `S0205`.
 - Reviewing a fixed five results for each company means inspecting 30 pairs out of 269 in the broad evaluation. That defers 239 pairs, about 89% of the reading queue. This is a review budget. The measured recall is conditional on this particular candidate pool and its labels.
 
+## Sensitivity to the company mix
+
+On the broad pool, fine-tuning raised GM's nDCG@5 by .544, reduced Volkswagen's by .080, and left the other four unchanged. With GM omitted as a sensitivity check, not as a revised test set, the mean change is −.016 instead of +.077. The only new top-five hit entered at rank five. This is evidence of a useful example, not a stable fine-tuning lift across firms.
+
+Recalculate this diagnostic and the fixed-budget ceilings without running training: `python -m scripts.diagnose_english` (the dataset selection audit is included when the pinned CSV has been downloaded).
+
 ## Reading by source article
 
 The rerun also deduplicates the rankings by source article group. Both pools have nine relevant company–article pairs. The broader pool has 228 total pairs and the reviewed pool has 54.
@@ -33,12 +39,12 @@ The rerun also deduplicates the rankings by source article group. Both pools hav
 | Pretrained MiniLM | .267 | .917 | .300 | 1.000 |
 | Fine-tuned MiniLM | .300 | 1.000 | .300 | 1.000 |
 
-The fine-tuned model retrieved nine relevant company–article pairs among the 30 slots in each pool. Sentence-level Precision@5 was .433 because multiple relevant sentences can come from one article. The article-level diagnostic groups the scored excerpts. The benchmark uses a fixed review budget, while the demo's TF-IDF queue omits items with zero keyword overlap.
+The fine-tuned model retrieved nine relevant company–article pairs among the 30 slots in each pool. Sentence-level Precision@5 was .433 because multiple relevant sentences can come from one article. Both MiniLM variants recovered all nine article-level positives in the reviewed pool, so .300 is the highest possible Precision@5 there at six times five fixed slots. The lower article-level precision reflects a different unit and positive count, not a measured decline in ranking quality. The article-level diagnostic groups the scored excerpts. The benchmark uses a fixed review budget, while the demo's TF-IDF queue omits items with zero keyword overlap.
 
 ## Training and limits
 
 The 261 rows with traceable sources split into 179 training, 37 validation, and 45 held-out sentences. Training produced 358 triplets. Over four epochs the training loss fell from .323 to .166. Validation nDCG@5 reached .512 at epoch three, which was the selected checkpoint.
 
-The reviewed set was adjudicated by Codex in one pass and has six target companies, 13 relevant pairs and nine distinct positive article groups. Five Nvidia positives come from one article. The broad set uses weak negatives, and the two evaluations share test articles. This is one held-out split. Repeated sentences from one article, missing positive labels, and a changed news mix can alter the ranking comparison. The pinned sample CSV supplies a source URL for 261 rows. Restricting this run to those rows trades coverage for verifiable article-level grouping.
+The reviewed set was adjudicated by Codex in one pass and has six target companies, 13 relevant pairs and nine distinct positive article groups. Five Nvidia positives come from one article. The broad set uses weak negatives, and the two evaluations share test articles. This is one held-out split. Repeated sentences from one article, missing positive labels, and a changed news mix can alter the ranking comparison. The pinned sample CSV supplies a source URL for 261 rows. Restricting this run to those rows trades coverage for verifiable article-level grouping. In the pinned CSV, 215 of 1,000 labeled rows are implicit (21.5%); the share rises to 176 of 261 (67.4%) after requiring a source URL. This makes the surviving set a useful implicit-reference stress test rather than a representative sample of a general financial news feed.
 
 For the full writeup, the student should add their own assessment of the coding workflow and the cases they reviewed. The [development log](development-log.md) records the observed work and debugging steps.

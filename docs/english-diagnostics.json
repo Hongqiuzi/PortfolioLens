@@ -1,0 +1,62 @@
+{
+  "published_results": {
+    "weak": {
+      "ndcg_at_5_delta_by_company": {
+        "toyota": 0.0,
+        "gm": 0.5437713091520254,
+        "tesla": 0.0,
+        "volkswagen": -0.08027921085181244,
+        "apple": 0.0,
+        "nvidia": 0.0
+      },
+      "mean_delta": 0.0772486830500355,
+      "mean_delta_without_gm": -0.01605584217036249
+    },
+    "reviewed": {
+      "ndcg_at_5_delta_by_company": {
+        "toyota": 0.0,
+        "gm": 0.0,
+        "tesla": 0.0,
+        "volkswagen": -0.08027921085181244,
+        "apple": 0.0,
+        "nvidia": 0.0
+      },
+      "mean_delta": -0.013379868475302073,
+      "mean_delta_without_gm": -0.01605584217036249
+    }
+  },
+  "fixed_budget_ceiling": {
+    "sentence_weak": {
+      "labeled_relevant": 13,
+      "fixed_slots": 30,
+      "max_precision": 0.43333333333333335
+    },
+    "sentence_reviewed": {
+      "labeled_relevant": 13,
+      "fixed_slots": 30,
+      "max_precision": 0.43333333333333335
+    },
+    "article_weak": {
+      "labeled_relevant": 9,
+      "fixed_slots": 30,
+      "max_precision": 0.3
+    },
+    "article_reviewed": {
+      "labeled_relevant": 9,
+      "fixed_slots": 30,
+      "max_precision": 0.3
+    }
+  },
+  "source_subset": {
+    "all_labeled": {
+      "implicit": 215,
+      "explicit": 785
+    },
+    "labeled_with_url": {
+      "implicit": 176,
+      "explicit": 85
+    },
+    "implicit_share_all_labeled": 0.215,
+    "implicit_share_labeled_with_url": 0.6743295019157088
+  }
+}
