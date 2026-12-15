@@ -25,8 +25,9 @@ def _moment(value):
 class BriefHistory:
     """Keep one dated snapshot and a two-week delivery ledger per topic on this device."""
 
-    def __init__(self, directory=None):
+    def __init__(self, directory=None, *, day_zone=CHINA_TIME):
         self.directory = Path(directory or os.getenv('PORTFOLIOLENS_CACHE_DIR') or ROOT / '.runtime/briefs')
+        self.day_zone = day_zone
         self.lock = Lock()
 
     def _load(self, path, topic, now):
@@ -75,8 +76,8 @@ class BriefHistory:
                         'refresh_attempt_at': now.isoformat(), 'unavailable': brief['unavailable'],
                         'source_health': brief['source_health'], 'ranker_note': '本次没有可用更新，显示上次成功简报。'}
 
-            day = now.astimezone(CHINA_TIME).date().isoformat()
-            cutoff = (now - RETENTION).astimezone(CHINA_TIME).date().isoformat()
+            day = now.astimezone(self.day_zone).date().isoformat()
+            cutoff = (now - RETENTION).astimezone(self.day_zone).date().isoformat()
             ledger = {key: entry for key, entry in ledger.items()
                       if isinstance(entry, dict) and isinstance(entry.get('day'), str)
                       and cutoff <= entry['day'] <= day and isinstance(entry.get('story'), dict)

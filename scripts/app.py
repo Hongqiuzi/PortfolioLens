@@ -4,6 +4,7 @@ import csv
 import io
 import json
 import webbrowser
+from datetime import timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -138,7 +139,7 @@ def build_handler(ranker, briefing=None, *, english_briefing=None, rules_only=Fa
 
     if english_briefing is None:
         # Keep English use separate from existing Chinese topic history.
-        english_history = BriefHistory(BriefHistory().directory / 'en') if history else None
+        english_history = BriefHistory(BriefHistory().directory / 'en', day_zone=timezone.utc) if history else None
 
         def english_briefing(topic):
             return build_global_brief(topic, history=english_history)
