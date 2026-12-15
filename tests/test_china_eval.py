@@ -92,7 +92,7 @@ class ChinaBenchmarkTests(unittest.TestCase):
     def test_date_only_rows_do_not_fake_intraday_order(self):
         events = parse_events(make_csv(
             dict(event_id='morning', published_at='2026-12-14T08:00:00+08:00'),
-            dict(event_id='dayonly', published_at='2026-12-14'),
+            dict(event_id='dayonly', published_at='2026-12-14', snapshot_at='2026-12-14T23:59:59+08:00'),
         ))
         row = eval_events(events, AIOT_TOPIC)['snapshots'][0]
         self.assertEqual(row['methods'][CHRONO]['ranked_event_ids'],

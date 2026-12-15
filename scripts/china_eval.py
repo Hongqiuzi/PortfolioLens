@@ -36,6 +36,7 @@ RULES = 'rules'
 BGE = 'rules_plus_bge'
 FLOOR = 'rules_plus_bge_floor'
 PROTOCOL = 'curated-unique-events-v1'
+DAY_CUTOFF = time(23, 59, 59)
 
 
 @dataclass(frozen=True)
@@ -63,7 +64,7 @@ def timestamp(value):
     """Interpret bare dates as the end of that day in Beijing; retain precision."""
     day_only = re.fullmatch(r'\d{4}-\d{2}-\d{2}', value) is not None
     if day_only:
-        return datetime.combine(date.fromisoformat(value), time.max, briefing.CHINA_TIME), True
+        return datetime.combine(date.fromisoformat(value), DAY_CUTOFF, briefing.CHINA_TIME), True
     dt = datetime.fromisoformat(value.removesuffix('Z') + '+00:00' if value.endswith('Z') else value)
     if dt.utcoffset() is None:
         raise ValueError('timestamps must include a timezone or be YYYY-MM-DD')
@@ -140,7 +141,7 @@ def freeze(snapshot, events, topic):
         if published.date() in no_time:
             # Some records lack times. Treat the entire day as tied instead of
             # promoting unknown publication times above known same-day ones.
-            published = min(datetime.combine(published.date(), time.max, briefing.CHINA_TIME), snapshot)
+            published = min(datetime.combine(published.date(), DAY_CUTOFF, briefing.CHINA_TIME), snapshot)
         shortlist[event.id] = Signals(direct, strength, source_rank, published)
     return shortlist, sorted(known), screened
 
