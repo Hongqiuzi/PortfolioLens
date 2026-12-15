@@ -1,28 +1,31 @@
 # PortfolioLens
 
-PortfolioLens surfaces market-relevant China AI news, including AIoT, and shows why each headline might change a business assumption. The APAN 5910 experiment compares three rankers for company-specific news and implicit company references.
+A Windows-friendly, local-first China AI news brief for a five-event reading budget. Follow China AI broadly or switch to AIoT / Hikvision. The project also includes a controlled APAN 5910 experiment on company-relevant English financial news.
 
-## Open the China AI brief
+## Windows x64
 
-### Windows x64
+1. [下载最新版 ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip)，完整解压。
+2. 双击解压目录里的 `Start_PortfolioLens.cmd`。保留启动窗口；默认浏览器会打开 [本机简报](http://127.0.0.1:8000/)。
+3. 点 **AIoT / 海康** 聚焦机器视觉、安防和智慧园区。页面会记住主题，以北京时间展示来源和更新状态。首次安装及新闻刷新需要联网；没有重要新事件时允许留空。默认使用轻量规则，不下载模型；BGE 保留作对照。
 
-1. [Download the ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip) and extract it.
-2. Double-click `Start_PortfolioLens.cmd` in the extracted folder. The launcher checks and installs its pinned uv executable locally, then creates the app's Python 3.12 environment from the lockfile. Leave this window open while using the brief.
-3. The app opens `http://127.0.0.1:8000/` in your default browser. The initial setup requires internet access to download Python, CPU PyTorch, packages, and the Chinese model. Each brief refresh requires a network connection to the news feeds.
+首次安装较慢，先看启动窗口是否仍在下载。想体验 BGE 时，在项目目录的命令提示符运行 `Start_PortfolioLens.cmd --with-bge`。如果安装模型依赖失败，启动器会尝试用基础依赖进入规则模式。[Windows 冷启动与排查](docs/windows.md)
 
-### Other environments with uv
+## Local development / macOS and Linux
 
 ```bash
-uv run --locked --extra experiment python -m scripts.app --open-browser
+uv run --locked python -m scripts.app --open-browser
+# Optional BGE comparison (downloads the model the first time):
+uv run --locked --extra experiment python -m scripts.app --with-bge --open-browser
 ```
 
-The brief fetches on page load or refresh. It defaults to China AI, with coverage of compute, commercialization, policy, and AIoT. Use the AIoT / 海康 preset for a narrower watch, or enter a company or sector. The browser remembers the chosen topic.
+The app binds to loopback only. Each fresh query is sent to the relevant public news feeds; a custom topic is transmitted as part of the search. Ranking runs locally. Do not enter sensitive holdings or private investment notes as a topic. The portfolio is a reading shortlist, not trading guidance, a price forecast, or a verified statement that any headline will move the market.
 
-- **Fresh events** include reports from the last 48 hours. A verified event date takes precedence over a new report's timestamp. The page shows the number of candidates published in the last 24 hours and names failed feeds or queries.
-- **Challenges to a working view** use separate searches for developments such as cancelled orders, reduced guidance, and export constraints. The queue makes room for up to two relevant signals from the preceding week. Related older events appear in background. The default scope also limits repetition by publisher and topic.
-- **Evidence** shows the report link and marks entries without a separately verified source. The Chinese BGE model scores headline similarity to economic events in PyTorch. Rules apply evidence cues such as contracts, earnings, and policy changes and supply a clearly labeled fallback.
+## Reading the brief
 
-The brief estimates which headlines merit reviewing for implications to demand, margins, or competition. Its ranking has not been validated on a labeled Chinese test set or against market returns. The controlled MiniLM experiment below evaluates a related English task. A separate, date-held-out Chinese evaluation can compare chronological ordering, event rules and BGE using event Precision@5 and coverage of relevant contrary evidence.
+- Focus on the highest-priority recent events and risk/constraint signals; the background section is for context rather than another daily reading queue.
+- Open the evidence link for the actual disclosure or article. A sector signal is not automatically direct evidence about Hikvision. Dates for proposals, approvals, and realized outcomes refer to different milestones.
+- The Chinese BGE model compares titles to a fixed set of event descriptions, not to your portfolio or a private investment thesis. A headline can suggest an issue to check; it cannot verify the underlying story or its financial impact by itself.
+- A previously saved brief is explicitly dated if current news sources cannot refresh. No meaningful new event, no source response, and no model are different conditions. The per-topic snapshot and recent event history stay on this computer under the ignored `.runtime/briefs/` folder. Use `--no-history` if you do not want to keep them.
 
 ## Run the controlled ranking demo
 
@@ -51,8 +54,18 @@ uv run --locked --extra experiment python -m scripts.app
 
 The experiment trains the last two MiniLM layers using PyTorch with CPU defaults. It writes `models/portfolio-minilm.safetensors` and `results/experiment.json`. Allow time for the initial package and model downloads. The recorded run on four CPU threads took about 82 seconds with model files available locally. See the [published metrics and analysis](docs/results.md), [run output](docs/results.json), and [data and labeling protocol](docs/data.md).
 
-## Measured comparison
+## Chinese product pilot
 
-Across six company queries on the 269-pair broad test pool, fine-tuning raised nDCG@5 from **0.801 to 0.878** versus pretrained MiniLM. On the smaller 62-pair reviewed pool, both MiniLM models had the same Precision@5 and Recall@5, while pretrained MiniLM had slightly higher nDCG@5. The results cover company-specific news sentences from nine positive source groups, so the comparison is exploratory.
+The [dated event replay](docs/china_eval.md) tested chronology, fixed rules and rules plus BGE. On 34 curated events, the title screen kept only 4 of 15 important events; BGE did not improve ordering over rules. This is why the daily product starts in rules mode and keeps BGE optional. This benchmark is separate from the English experiment and does not measure live feed coverage.
+
+See [verification notes](docs/verification.md) for what was run and what remains unverified.
+
+## APAN 5910 report companion
+
+See the [report and rubric guide](docs/course-study-guide.md) for what to report and where the student’s own reflection belongs. English model training and Chinese product validation are separate evidence tracks.
+
+## Controlled English comparison
+
+Across six company queries on the 269-pair broad test pool, fine-tuning raised nDCG@5 from **0.801 to 0.878** versus pretrained MiniLM. On the smaller 62-pair reviewed pool, both MiniLM models had the same Precision@5 and Recall@5, while pretrained MiniLM had slightly higher nDCG@5. The wide-pool lift was concentrated in GM, and the reviewed pool uses the same held-out articles and one agent-assisted review pass. This is exploratory evidence, not a market-impact or Chinese-language validation. Run `python -m scripts.diagnose_english` for the per-company diagnostic and the precision ceilings under a fixed reading budget.
 
 ![Precision, recall, nDCG, and implicit recall across both test pools](docs/benchmark.svg)

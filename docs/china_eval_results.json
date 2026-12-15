@@ -1,0 +1,412 @@
+{
+  "protocol": "curated-unique-events-v1",
+  "dataset_kind": "editorial snapshot; not an RSS retrieval or returns test",
+  "topic": "中国 AI / AIoT",
+  "k": 5,
+  "event_count": 34,
+  "snapshot_count": 3,
+  "label_scale": {
+    "0": "not useful",
+    "1": "background",
+    "2": "worth revisiting a thesis"
+  },
+  "risk_label": "Explicit challenge to a stated thesis among label 2 events; not negative tone",
+  "rules": "Same headline prefilter and unique event IDs across all methods; known tuned examples omitted",
+  "timing": "China standard time; if an eligible day includes date-only items, all items that day tie in chronology",
+  "limits": "Not a test of RSS discovery, daily quotas, independent label agreement, or future market returns",
+  "ablation": {
+    "shared_score": "production priority_score; rules use margin=0",
+    "margin_floor": -0.065
+  },
+  "model": {
+    "name": "BAAI/bge-small-zh-v1.5",
+    "revision": "7999e1d3359715c523056ef9478215996d62a620",
+    "device": "cpu",
+    "status": "ok",
+    "error_type": null
+  },
+  "macro_by_snapshot": {
+    "chronology": {
+      "displayed": 2.666667,
+      "important_hits": 1.333333,
+      "challenging_hits": 0.333333,
+      "precision_at_k": 0.266667,
+      "precision_ceiling_at_k": 0.933333,
+      "precision_when_shown": 0.5,
+      "ndcg_at_k": 0.400495,
+      "ndcg_after_rule_screen_at_k": 0.867849,
+      "important_recall_at_k": 0.277778,
+      "challenge_recall_at_k": 0.333333,
+      "challenge_covered_at_k": 0.333333
+    },
+    "rules": {
+      "displayed": 2.666667,
+      "important_hits": 1.333333,
+      "challenging_hits": 0.333333,
+      "precision_at_k": 0.266667,
+      "precision_ceiling_at_k": 0.933333,
+      "precision_when_shown": 0.5,
+      "ndcg_at_k": 0.459944,
+      "ndcg_after_rule_screen_at_k": 1.0,
+      "important_recall_at_k": 0.277778,
+      "challenge_recall_at_k": 0.333333,
+      "challenge_covered_at_k": 0.333333
+    },
+    "rules_plus_bge": {
+      "displayed": 2.666667,
+      "important_hits": 1.333333,
+      "challenging_hits": 0.333333,
+      "precision_at_k": 0.266667,
+      "precision_ceiling_at_k": 0.933333,
+      "precision_when_shown": 0.5,
+      "ndcg_at_k": 0.40572,
+      "ndcg_after_rule_screen_at_k": 0.879753,
+      "important_recall_at_k": 0.277778,
+      "challenge_recall_at_k": 0.333333,
+      "challenge_covered_at_k": 0.333333
+    },
+    "rules_plus_bge_floor": {
+      "displayed": 2.666667,
+      "important_hits": 1.333333,
+      "challenging_hits": 0.333333,
+      "precision_at_k": 0.266667,
+      "precision_ceiling_at_k": 0.933333,
+      "precision_when_shown": 0.5,
+      "ndcg_at_k": 0.40572,
+      "ndcg_after_rule_screen_at_k": 0.879753,
+      "important_recall_at_k": 0.277778,
+      "challenge_recall_at_k": 0.333333,
+      "challenge_covered_at_k": 0.333333
+    }
+  },
+  "snapshots": [
+    {
+      "snapshot_at": "2026-12-05T23:59:59+08:00",
+      "events_scored": 11,
+      "important_events": 4,
+      "challenging_events": 1,
+      "day_only_publication_times": 7,
+      "known_examples_excluded": [],
+      "screened_out": {
+        "deepinfer-ascend": "no_matching_rules",
+        "estun-embodied-research-ir": "no_matching_rules",
+        "nantong-government-compute-tender": "no_matching_rules",
+        "ruimaotong-listing-warning": "no_matching_rules",
+        "sifang-corporate-board": "no_matching_rules",
+        "tower-yichang-esports": "no_matching_rules",
+        "zhipu-glm54-metered-api": "no_matching_rules"
+      },
+      "screened_out_important": [
+        "deepinfer-ascend",
+        "zhipu-glm54-metered-api"
+      ],
+      "screened_out_challenging": [],
+      "rule_eligible_ids": [
+        "golden-solar-customer-b",
+        "jiaozuo-video-contract",
+        "maixinlin-compute-termination",
+        "suqian-chuce-award"
+      ],
+      "semantic_margins": {
+        "golden-solar-customer-b": 0.0729092,
+        "jiaozuo-video-contract": 0.1541193,
+        "maixinlin-compute-termination": 0.1935446,
+        "suqian-chuce-award": 0.14827
+      },
+      "methods": {
+        "chronology": {
+          "ranked_event_ids": [
+            "maixinlin-compute-termination",
+            "suqian-chuce-award",
+            "jiaozuo-video-contract",
+            "golden-solar-customer-b"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 1,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 0.8,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.6718508384651344,
+          "ndcg_after_rule_screen_at_k": 0.9312254242647038,
+          "important_recall_at_k": 0.5,
+          "challenge_recall_at_k": 1.0,
+          "challenge_covered_at_k": 1
+        },
+        "rules": {
+          "ranked_event_ids": [
+            "golden-solar-customer-b",
+            "maixinlin-compute-termination",
+            "suqian-chuce-award",
+            "jiaozuo-video-contract"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 1,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 0.8,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.721469604414665,
+          "ndcg_after_rule_screen_at_k": 1.0,
+          "important_recall_at_k": 0.5,
+          "challenge_recall_at_k": 1.0,
+          "challenge_covered_at_k": 1
+        },
+        "rules_plus_bge": {
+          "ranked_event_ids": [
+            "maixinlin-compute-termination",
+            "jiaozuo-video-contract",
+            "suqian-chuce-award",
+            "golden-solar-customer-b"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 1,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 0.8,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.6718508384651344,
+          "ndcg_after_rule_screen_at_k": 0.9312254242647038,
+          "important_recall_at_k": 0.5,
+          "challenge_recall_at_k": 1.0,
+          "challenge_covered_at_k": 1
+        },
+        "rules_plus_bge_floor": {
+          "ranked_event_ids": [
+            "maixinlin-compute-termination",
+            "jiaozuo-video-contract",
+            "suqian-chuce-award",
+            "golden-solar-customer-b"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 1,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 0.8,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.6718508384651344,
+          "ndcg_after_rule_screen_at_k": 0.9312254242647038,
+          "important_recall_at_k": 0.5,
+          "challenge_recall_at_k": 1.0,
+          "challenge_covered_at_k": 1
+        }
+      }
+    },
+    {
+      "snapshot_at": "2026-12-10T23:59:59+08:00",
+      "events_scored": 13,
+      "important_events": 6,
+      "challenging_events": 1,
+      "day_only_publication_times": 9,
+      "known_examples_excluded": [],
+      "screened_out": {
+        "aircas-hikvision-dahua": "no_matching_rules",
+        "doushen-customer-vd": "no_matching_rules",
+        "fj-preschool-switch": "no_matching_rules",
+        "hikrobot-tour": "no_matching_rules",
+        "luoman-compute-a": "no_matching_rules",
+        "med-llm-baichuan": "no_matching_rules",
+        "mofcom-ndaa-draft": "no_matching_rules",
+        "parallel-upstream-rental": "no_matching_rules",
+        "pinggu-ai-video": "no_matching_rules"
+      },
+      "screened_out_important": [
+        "doushen-customer-vd",
+        "luoman-compute-a",
+        "mofcom-ndaa-draft",
+        "parallel-upstream-rental"
+      ],
+      "screened_out_challenging": [
+        "mofcom-ndaa-draft"
+      ],
+      "rule_eligible_ids": [
+        "gulou-video-om",
+        "moore-20000-gpu",
+        "qianhai-opc-tender",
+        "tgood-power-modules"
+      ],
+      "semantic_margins": {
+        "gulou-video-om": 0.0669321,
+        "moore-20000-gpu": 0.1327896,
+        "qianhai-opc-tender": 0.2174863,
+        "tgood-power-modules": 0.2073292
+      },
+      "methods": {
+        "chronology": {
+          "ranked_event_ids": [
+            "qianhai-opc-tender",
+            "tgood-power-modules",
+            "gulou-video-om",
+            "moore-20000-gpu"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 0,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.5296347172140421,
+          "ndcg_after_rule_screen_at_k": 0.8044726423602091,
+          "important_recall_at_k": 0.3333333333333333,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules": {
+          "ranked_event_ids": [
+            "moore-20000-gpu",
+            "tgood-power-modules",
+            "qianhai-opc-tender",
+            "gulou-video-om"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 0,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.6583626208346486,
+          "ndcg_after_rule_screen_at_k": 1.0,
+          "important_recall_at_k": 0.3333333333333333,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules_plus_bge": {
+          "ranked_event_ids": [
+            "qianhai-opc-tender",
+            "tgood-power-modules",
+            "moore-20000-gpu",
+            "gulou-video-om"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 0,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.5453092190767765,
+          "ndcg_after_rule_screen_at_k": 0.8282809531097817,
+          "important_recall_at_k": 0.3333333333333333,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules_plus_bge_floor": {
+          "ranked_event_ids": [
+            "qianhai-opc-tender",
+            "tgood-power-modules",
+            "moore-20000-gpu",
+            "gulou-video-om"
+          ],
+          "displayed": 4,
+          "important_hits": 2,
+          "challenging_hits": 0,
+          "precision_at_k": 0.4,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": 0.5,
+          "ndcg_at_k": 0.5453092190767765,
+          "ndcg_after_rule_screen_at_k": 0.8282809531097817,
+          "important_recall_at_k": 0.3333333333333333,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        }
+      }
+    },
+    {
+      "snapshot_at": "2026-12-14T23:59:59+08:00",
+      "events_scored": 10,
+      "important_events": 5,
+      "challenging_events": 1,
+      "day_only_publication_times": 5,
+      "known_examples_excluded": [],
+      "screened_out": {
+        "ascend-community-initiative": "no_matching_rules",
+        "dongfeng-hikvision-storage": "no_matching_rules",
+        "fujian-ai-telecom-plan": "no_matching_rules",
+        "golden-solar-customer-c": "no_matching_rules",
+        "hikvision-shareholder-bond": "no_matching_rules",
+        "mofcom-bis-quantum-semiconductor": "no_matching_rules",
+        "nantong-hospital-digital-pathology": "no_matching_rules",
+        "parallel-cloud-customer-d": "no_matching_rules",
+        "shunyi-school-smart-camera-award": "no_matching_rules",
+        "sse-shenghui-convertible-pause": "no_matching_rules"
+      },
+      "screened_out_important": [
+        "golden-solar-customer-c",
+        "mofcom-bis-quantum-semiconductor",
+        "nantong-hospital-digital-pathology",
+        "parallel-cloud-customer-d",
+        "shunyi-school-smart-camera-award"
+      ],
+      "screened_out_challenging": [
+        "mofcom-bis-quantum-semiconductor"
+      ],
+      "rule_eligible_ids": [],
+      "semantic_margins": {},
+      "methods": {
+        "chronology": {
+          "ranked_event_ids": [],
+          "displayed": 0,
+          "important_hits": 0,
+          "challenging_hits": 0,
+          "precision_at_k": 0.0,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": null,
+          "ndcg_at_k": 0.0,
+          "ndcg_after_rule_screen_at_k": null,
+          "important_recall_at_k": 0.0,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules": {
+          "ranked_event_ids": [],
+          "displayed": 0,
+          "important_hits": 0,
+          "challenging_hits": 0,
+          "precision_at_k": 0.0,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": null,
+          "ndcg_at_k": 0.0,
+          "ndcg_after_rule_screen_at_k": null,
+          "important_recall_at_k": 0.0,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules_plus_bge": {
+          "ranked_event_ids": [],
+          "displayed": 0,
+          "important_hits": 0,
+          "challenging_hits": 0,
+          "precision_at_k": 0.0,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": null,
+          "ndcg_at_k": 0.0,
+          "ndcg_after_rule_screen_at_k": null,
+          "important_recall_at_k": 0.0,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        },
+        "rules_plus_bge_floor": {
+          "ranked_event_ids": [],
+          "displayed": 0,
+          "important_hits": 0,
+          "challenging_hits": 0,
+          "precision_at_k": 0.0,
+          "precision_ceiling_at_k": 1.0,
+          "precision_when_shown": null,
+          "ndcg_at_k": 0.0,
+          "ndcg_after_rule_screen_at_k": null,
+          "important_recall_at_k": 0.0,
+          "challenge_recall_at_k": 0.0,
+          "challenge_covered_at_k": 0
+        }
+      }
+    }
+  ],
+  "data_sha256": "cd406cbed00332503ccabf714a7e1daa4004c28eb34b59efb3a01343fa08351e",
+  "briefing_py_sha256": "fe82619abe309ea34cb101239ef297b8383dcf8480a40de24d0d5b75871fdb7e",
+  "market_model_py_sha256": "e2c4c10475795520dfa0c270b6057a4eaaabccb005e2218f8358fd92dd133959",
+  "python_version": "3.12.16",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6"
+  }
+}
