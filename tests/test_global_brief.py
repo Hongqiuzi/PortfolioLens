@@ -188,7 +188,7 @@ class GlobalBriefTests(unittest.TestCase):
         brief = build(
             'EV & mobility',
             headline('Tesla self-driving system approved for whole of EU'),
-            headline('Tesla wins EU-wide approval for hands-off steering technology'),
+            headline('Tesla (TSLA.US) wins Europe-wide approval for hands-free driving technology'),
             headline('Tesla gets China approval for assisted driving technology'),
             headline('Tesla seeks approval in EU for assisted driving', hours=3),
             headline('Waymo gets EU approval for autonomous driving'),

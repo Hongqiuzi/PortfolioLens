@@ -84,13 +84,13 @@ EARNINGS_PRINT = re.compile(r'\b(?:earnings|quarterly results|q[1-4]|'
 REPORTED_ACTION = re.compile(r'\b(?:beat\w*|miss\w*|reports?|reported|post\w*|tops?|'
                              r'jump\w*|surge\w*|fall\w*|fell|rose|ris\w*|record|declin\w*)\b')
 DRIVING = re.compile(r'\b(?:full self[- ]driving|self[- ]driving|autonomous driving|assisted driving|'
-                     r'hands[- ]off|driver[- ]assistance|fsd)\b')
+                     r'hands[- ](?:off|free)|driver[- ]assistance|fsd)\b')
 APPROVAL_ACTION = re.compile(
     r'\b(?:approved|cleared|authori[sz](?:ed|es)|'
     r'(?:gets?|gains?|gained|receiv(?:es|ed)|secur(?:es|ed)|wins?|won) (?:[\w-]+ ){0,3}approval)\b'
 )
 MARKETS = {
-    'eu': re.compile(r'\b(?:eu|e\.u\.|european union|european commission)\b'),
+    'eu': re.compile(r'\b(?:eu|e\.u\.|europe|european union|european commission)\b'),
     'us': re.compile(r'\b(?:us|u\.s\.|united states|nhtsa)\b'),
     'uk': re.compile(r'\b(?:uk|u\.k\.|united kingdom)\b'),
     'china': re.compile(r'\bchina\b'),
@@ -107,7 +107,7 @@ NOISE = re.compile(
     r'market size report|best (?:stocks|deals|tools|apps|laptops|gadgets)|stock market today|live blog|'
     r'earnings preview|earnings date|earnings calendar|sponsored|press roundup|opinion|giveaway|'
     r'(?:stock|share) price (?:forecast|prediction|outlook)|'
-    r'morning call sheet|weekly recap|market wrap|stock (?:rises|falls|jumps|dips|pops|surges|slides|sinks|'
+    r'morning call sheet|weekly recap|market wrap|stocks (?:climb|fall|rise|slide) as|stock (?:rises|falls|jumps|dips|pops|surges|slides|sinks|'
     r'plunges|rallies))\b|\breview:', re.I,
 )
 COMMENTARY = re.compile(
@@ -283,7 +283,9 @@ def _report_context(title, event, stage):
             period = quarter[1] or str(('first', 'second', 'third', 'fourth').index(quarter[2]) + 1)
         kind = 'earnings print'
     elif event == 'Policy & trade' and APPROVAL_ACTION.search(title) and DRIVING.search(title):
-        markets = [market for market, pattern in MARKETS.items() if pattern.search(title)]
+        # Market suffixes on a listing symbol are not the event's jurisdiction.
+        geography = re.sub(r'\([a-z0-9]+\.(?:us|uk|de|cn)\)', '', title)
+        markets = [market for market, pattern in MARKETS.items() if pattern.search(geography)]
         if len(markets) != 1:
             return None
         period, kind = markets[0], 'driving approval'
