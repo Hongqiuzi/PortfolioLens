@@ -142,6 +142,10 @@ class RecoveryTests(unittest.TestCase):
         stale = self.brief(company(self.first), NOW + DAY*2)['items'][0]
         self.assertEqual((stale['change'], stale['event_stage'], stale['section']), ('seen', '签约', 'background'))
         self.assertEqual(stale['url'], self.next.url)
+        reprint = report(self.first.title, 'late-copy', NOW + DAY*2)
+        later = self.brief(company(reprint), NOW + DAY*2)['items'][0]
+        self.assertEqual((later['change'], later['event_stage'], later['url']),
+                         ('seen', '签约', self.next.url))
 
     def test_corrupt_cache_does_not_hide_outage(self):
         self.brief(company(self.first), NOW)

@@ -11,6 +11,8 @@ from scripts.dataset import ROOT
 
 CHINA_TIME = timezone(timedelta(hours=8))
 RETENTION = timedelta(days=14)
+EARLY_STAGES = {'拟议', '计划 / 预期', '尚未确认', '报道线索', '股东会通知'}
+CONFIRMED_STAGES = {'获批', '董事会已通过', '股东会已通过', '中标', '签约', '交付'}
 
 
 def _moment(value):
@@ -87,7 +89,11 @@ class BriefHistory:
                         newer = _moment(story['published']) > _moment(known['published'])
                     except (ValueError, TypeError, OverflowError, KeyError):
                         continue
-                    if newer and known['event_stage'] != story['event_stage']:
+                    stage_changed = known['event_stage'] != story['event_stage']
+                    unsupported_reversal = (known['event_stage'] in CONFIRMED_STAGES
+                                            and story['event_stage'] in EARLY_STAGES
+                                            and not story.get('verification_url'))
+                    if newer and stage_changed and not unsupported_reversal:
                         story['change'] = 'update'
                         story['previous_stage'] = known['event_stage']
                     else:
