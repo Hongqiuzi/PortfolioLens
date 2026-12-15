@@ -15,11 +15,12 @@ set "PC_ARCH=%PROCESSOR_ARCHITECTURE%"
 if defined PROCESSOR_ARCHITEW6432 set "PC_ARCH=%PROCESSOR_ARCHITEW6432%"
 if /i not "%PC_ARCH%"=="AMD64" goto :architecture
 
-set "PL_RULES_FLAG="
-if "%~1"=="" goto :bootstrap
-if /i not "%~1"=="--rules-only" goto :usage
+set "PL_MODE_FLAG=--rules-only"
 if not "%~2"=="" goto :usage
-set "PL_RULES_FLAG=--rules-only"
+if "%~1"=="" goto :bootstrap
+if /i "%~1"=="--rules-only" goto :bootstrap
+if /i not "%~1"=="--with-bge" goto :usage
+set "PL_MODE_FLAG=--with-bge"
 
 :bootstrap
 if exist ".runtime\uv.exe" goto :setup
@@ -28,23 +29,23 @@ if not "%ERRORLEVEL%"=="0" goto :uv_failed
 if not exist ".runtime\uv.exe" goto :uv_failed
 
 :setup
-if defined PL_RULES_FLAG goto :sync_base
-echo Preparing the locked Python 3.12 model environment. The first setup can take a few minutes.
+if not "%PL_MODE_FLAG%"=="--with-bge" goto :sync_base
+echo Preparing optional model packages. The first setup can take a few minutes.
 ".runtime\uv.exe" sync --locked --inexact --python 3.12 --extra experiment
 if "%ERRORLEVEL%"=="0" goto :launch
 echo.
 echo Model packages could not be installed. Trying the smaller rules-only setup.
 
 :sync_base
-set "PL_RULES_FLAG=--rules-only"
+set "PL_MODE_FLAG=--rules-only"
 ".runtime\uv.exe" sync --locked --inexact --python 3.12
 if not "%ERRORLEVEL%"=="0" goto :deps_failed
-echo Starting without the Chinese BGE model. Reopen normally to retry model setup.
+echo Starting in rules mode. To try the Chinese BGE model, use Start_PortfolioLens.cmd --with-bge.
 
 :launch
 echo Starting PortfolioLens at http://127.0.0.1:8000/.
 echo Keep this window open while using the brief. Press Ctrl+C to stop.
-".runtime\uv.exe" run --no-sync --python 3.12 python -m scripts.app --open-browser %PL_RULES_FLAG%
+".runtime\uv.exe" run --no-sync --python 3.12 python -m scripts.app --open-browser %PL_MODE_FLAG%
 if not "%ERRORLEVEL%"=="0" goto :app_failed
 popd
 exit /b 0
@@ -58,7 +59,7 @@ echo This launcher is for x64 Windows. See the README for manual setup.
 goto :fail
 
 :usage
-echo Usage: Start_PortfolioLens.cmd [--rules-only]
+echo Usage: Start_PortfolioLens.cmd [--rules-only or --with-bge]
 goto :fail
 
 :uv_failed
