@@ -184,6 +184,40 @@ class GlobalBriefTests(unittest.TestCase):
         self.assertEqual(sum(bool(item['also_reported']) for item in brief['items']), 1)
         self.assertTrue(all(item['section'] == 'challenge' for item in brief['items']))
 
+    def test_driving_approval_rewrites_group_only_same_issuer_region_and_milestone(self):
+        brief = build(
+            'EV & mobility',
+            headline('Tesla self-driving system approved for whole of EU'),
+            headline('Tesla wins EU-wide approval for hands-off steering technology'),
+            headline('Tesla gets China approval for assisted driving technology'),
+            headline('Tesla seeks approval in EU for assisted driving', hours=3),
+            headline('Waymo gets EU approval for autonomous driving'),
+        )
+        self.assertEqual(len(brief['items']), 4)
+        combined = next(row for row in brief['items'] if row['also_reported'])
+        self.assertEqual(len(combined['also_reported']), 1)
+        self.assertEqual(combined['event_stage'], 'Approval reported')
+        self.assertTrue(any('China' in row['title'] for row in brief['items']))
+        self.assertTrue(any('seeks' in row['title'] for row in brief['items']))
+        self.assertTrue(any('Waymo' in row['title'] for row in brief['items']))
+
+    def test_earnings_print_dedup_does_not_merge_new_guidance_or_distinct_periods(self):
+        brief = build(
+            'Cloud & software',
+            headline('Oracle posts record earnings and a $1 billion cash dividend', hours=1),
+            headline('Oracle Q2 cloud revenue jumps 80% as capital spending rises'),
+            headline('Oracle second-quarter earnings beat estimates; backlog falls'),
+            headline('Oracle Q3 quarterly earnings fall'),
+            headline('Oracle lowers guidance three days after reporting'),
+            headline('Microsoft reports higher Q2 revenue from Azure'),
+        )
+        self.assertEqual(len(brief['items']), 4)
+        combined = next(row for row in brief['items'] if row['also_reported'])
+        self.assertEqual(len(combined['also_reported']), 2)
+        self.assertTrue(any('Q3' in row['title'] for row in brief['items']))
+        self.assertTrue(any('guidance three days' in row['title'] for row in brief['items']))
+        self.assertTrue(any('Microsoft' in row['title'] for row in brief['items']))
+
     def test_previously_delivered_story_moves_to_background_next_day(self):
         story = headline('Nvidia cuts guidance for semiconductor shipments', hours=10)
         first_at = NOW - timedelta(hours=8)

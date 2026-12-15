@@ -71,6 +71,31 @@ COMPANY_ALIASES = (
     ('Palo Alto Networks', 'PANW'), ('Oracle', 'ORCL'), ('Advanced Micro Devices', 'AMD'),
     ('General Motors', 'GM'), ('Salesforce', 'CRM'),
 )
+# Named issuers only; a sector keyword alone is not enough for event clustering.
+REPORT_ACTORS = COMPANY_ALIASES + tuple((name,) for name in (
+    'ASML', 'Intel', 'Micron', 'OpenAI', 'Anthropic', 'ServiceNow', 'Snowflake', 'Fortinet',
+    'Zscaler', 'SentinelOne', 'Rivian', 'BYD', 'Waymo', 'Ford', 'Volkswagen', 'Toyota', 'Meta',
+))
+QUARTER = re.compile(
+    r'\bq([1-4])\b|\b(first|second|third|fourth)[ -]quarter\b'
+)
+EARNINGS_PRINT = re.compile(r'\b(?:earnings|quarterly results|q[1-4]|'
+                            r'(?:first|second|third|fourth)[ -]quarter)\b')
+REPORTED_ACTION = re.compile(r'\b(?:beat\w*|miss\w*|reports?|reported|post\w*|tops?|'
+                             r'jump\w*|surge\w*|fall\w*|fell|rose|ris\w*|record|declin\w*)\b')
+DRIVING = re.compile(r'\b(?:full self[- ]driving|self[- ]driving|autonomous driving|assisted driving|'
+                     r'hands[- ]off|driver[- ]assistance|fsd)\b')
+APPROVAL_ACTION = re.compile(
+    r'\b(?:approved|cleared|authori[sz](?:ed|es)|'
+    r'(?:gets?|gains?|gained|receiv(?:es|ed)|secur(?:es|ed)|wins?|won) (?:[\w-]+ ){0,3}approval)\b'
+)
+MARKETS = {
+    'eu': re.compile(r'\b(?:eu|e\.u\.|european union|european commission)\b'),
+    'us': re.compile(r'\b(?:us|u\.s\.|united states|nhtsa)\b'),
+    'uk': re.compile(r'\b(?:uk|u\.k\.|united kingdom)\b'),
+    'china': re.compile(r'\bchina\b'),
+    'germany': re.compile(r'\bgermany\b'),
+}
 SEARCH_BUSINESS = ('earnings OR revenue OR guidance OR funding OR investment OR acquisition OR approval OR '
                    'contract OR shipment OR spending OR production OR regulation OR pricing OR sales')
 SEARCH_RISKS = ('"guidance cut" OR "export restrictions" OR "export controls" OR "demand slows" OR '
@@ -159,7 +184,7 @@ STOP = set('a an and for of or that the this to has have its it on at in is with
            ' source sources some several will from exclusive news report reports after into about'.split())
 EQUIVALENT = {
     'halts': 'pause', 'halt': 'pause', 'halted': 'pause', 'pauses': 'pause', 'paused': 'pause',
-    'suspends': 'pause', 'suspended': 'pause', 'stops': 'pause', 'stopped': 'pause',
+    'suspends': 'pause', 'suspended': 'pause', 'stops': 'pause', 'stopped': 'pause', 'stopping': 'pause',
     'shipments': 'shipment', 'shipping': 'shipment', 'raised': 'raise',
     'raises': 'raise', 'chips': 'chip', 'delays': 'delay', 'delayed': 'delay',
 }
@@ -246,6 +271,39 @@ def _event_tokens(title):
     return tuple(EQUIVALENT.get(word, word) for word in re.findall(r'\b\w+\b', clean) if word not in STOP)
 
 
+def _report_context(title, event, stage):
+    # Close-in-time coverage may describe the same release in very different words.
+    # Never merge an unconfirmed story or a proposal with a reported decision.
+    if stage not in {'Headline signal', 'Approval reported'}:
+        return None
+    if event == 'Earnings & guidance' and EARNINGS_PRINT.search(title) and REPORTED_ACTION.search(title):
+        quarter = QUARTER.search(title)
+        period = ''
+        if quarter:
+            period = quarter[1] or str(('first', 'second', 'third', 'fourth').index(quarter[2]) + 1)
+        kind = 'earnings print'
+    elif event == 'Policy & trade' and APPROVAL_ACTION.search(title) and DRIVING.search(title):
+        markets = [market for market, pattern in MARKETS.items() if pattern.search(title)]
+        if len(markets) != 1:
+            return None
+        period, kind = markets[0], 'driving approval'
+    else:
+        return None
+
+    mentions = [(match.start(), name) for name, *aliases in REPORT_ACTORS for alias in (name, *aliases)
+                if (match := _phrase(alias).search(title))]
+    if not mentions:
+        return None
+    _, actor = min(mentions)
+    return kind, actor, period
+
+
+def _same_report(left, right):
+    if not left or not right or left[:2] != right[:2]:
+        return False
+    return left[2] == right[2] or left[0] == 'earnings print' and (not left[2] or not right[2])
+
+
 def _candidate(article, watch, now, direct):
     title = ' '.join(unescape(article.title).split())
     normalized = normalize(title).replace('’', "'")
@@ -279,7 +337,7 @@ def _candidate(article, watch, now, direct):
         stage = 'Unconfirmed headline report'
     elif PLAN.search(normalized):
         stage = 'Proposal or plan reported'
-    elif re.search(r'\b(?:approved|cleared|grants? approval|won approval)\b', normalized):
+    elif APPROVAL_ACTION.search(normalized):
         stage = 'Approval reported'
     else:
         stage = 'Headline signal'
@@ -314,19 +372,30 @@ def _candidate(article, watch, now, direct):
         'next_check': check, 'change': 'new', 'also_reported': [],
     }
     amounts = {_money(match) for match in CURRENCIES.finditer(normalized)}
-    return score, published_at, tokens, amounts, item
+    return score, published_at, tokens, amounts, item, _report_context(normalized, name, stage)
 
 
 def _dedupe(candidates):
     chosen = []
     for candidate in sorted(candidates, key=lambda row: (row[0], row[1], row[4]['title']), reverse=True):
-        _, date, tokens, amounts, item = candidate
+        _, date, tokens, amounts, item, context = candidate
         match = None
         words = set(tokens)
-        for _, prior_date, prior_tokens, prior_amounts, prior in chosen:
+        for index, earlier in enumerate(chosen):
+            _, prior_date, prior_tokens, prior_amounts, prior, prior_context = earlier
             if item['url'] == prior['url']:
                 match = prior
                 break
+            if context and prior_context and context[:2] == prior_context[:2]:
+                if abs(date - prior_date) <= timedelta(hours=30) and _same_report(context, prior_context):
+                    # A lead with unspecified quarter cannot absorb multiple
+                    # distinctly dated results: retain the first known quarter.
+                    if context[2] and not prior_context[2]:
+                        chosen[index] = (*earlier[:-1], context)
+                    match = prior
+                    break
+                if context[2] and prior_context[2] and context[2] != prior_context[2]:
+                    continue
             if (abs(date - prior_date) > FRESH_AGE or item['challenge'] != prior['challenge']
                     or (amounts and prior_amounts and amounts != prior_amounts)):
                 continue
