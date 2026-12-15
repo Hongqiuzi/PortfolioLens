@@ -22,7 +22,7 @@ from pathlib import Path
 from statistics import mean
 from urllib.parse import urlsplit
 
-from scripts import briefing
+from scripts import briefing, market_model
 from scripts.market_model import MODEL, REVISION, MarketRanker
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,8 +120,7 @@ def freeze(snapshot, events, topic):
     """Screen once, without labels or model scores; exclude tuned cases entirely."""
     display, channels = briefing.watch_channels(topic)
     aiot = display in {briefing.DEFAULT_TOPIC, briefing.AIOT_TOPIC}
-    shortlist, known, screened = {}, [], {}
-    no_time = {event.published.date() for event in events if event.day_only}
+    accepted, shortlist, known, screened = [], {}, [], {}
     for event in events:
         if event.published < snapshot - timedelta(days=briefing.DAYS):
             screened[event.id] = 'outside_retrieval_window'
@@ -135,6 +134,9 @@ def freeze(snapshot, events, topic):
             screened[event.id] = 'no_matching_rules'
             continue
         _, (direct, strength, source_rank, _), _ = max(matched, key=lambda row: row[1])
+        accepted.append((event, direct, strength, source_rank))
+    no_time = {event.published.date() for event, *_ in accepted if event.day_only}
+    for event, direct, strength, source_rank in accepted:
         published = event.published
         if published.date() in no_time:
             # Some records lack times. Treat the entire day as tied instead of
@@ -211,17 +213,17 @@ def eval_events(events, topic, k=5, model=None):
         frozen, known, screened = freeze(snapshot, pool, topic)
         truth = {event.id: event for event in pool if event.id not in known}
         prepared[snapshot] = (frozen, known, screened, truth)
-    labels_for_model = {eid: truth[eid].headline for frozen, _, _, truth in prepared.values() for eid in frozen}
+    headlines_for_model = {eid: truth[eid].headline for frozen, _, _, truth in prepared.values() for eid in frozen}
     model_status = 'not_requested'
     model_error = None
     margins = {}
     if model is not None:
-        if not labels_for_model:
+        if not headlines_for_model:
             model_status = 'no_eligible_events'
         else:
-            model_ids = sorted(labels_for_model)
+            model_ids = sorted(headlines_for_model)
             try:
-                raw_margins = model.margins([labels_for_model[eid] for eid in model_ids])
+                raw_margins = model.margins([headlines_for_model[eid] for eid in model_ids])
             except (ImportError, OSError, RuntimeError, ValueError) as error:
                 model_status, model_error = 'unavailable', type(error).__name__
             else:
@@ -258,6 +260,8 @@ def eval_events(events, topic, k=5, model=None):
         'label_scale': {'0': 'not useful', '1': 'background', '2': 'worth revisiting a thesis'},
         'risk_label': 'Explicit challenge to a stated thesis among label 2 events; not negative tone',
         'rules': 'Same headline prefilter and unique event IDs across all methods; known tuned examples omitted',
+        'timing': 'China standard time; if an eligible day includes date-only items, all items that day tie in chronology',
+        'limits': 'Not a test of RSS discovery, daily quotas, independent label agreement, or future market returns',
         'ablation': {'semantic_weight': SIGNAL_WEIGHT, 'margin_floor': MARGIN_FLOOR},
         'model': {'name': MODEL, 'revision': REVISION, 'device': 'cpu', 'status': model_status,
                   'error_type': model_error},
@@ -299,6 +303,7 @@ def main():
         results.update({
             'data_sha256': hashlib.sha256(data).hexdigest(),
             'briefing_py_sha256': hashlib.sha256(Path(briefing.__file__).read_bytes()).hexdigest(),
+            'market_model_py_sha256': hashlib.sha256(Path(market_model.__file__).read_bytes()).hexdigest(),
             'python_version': sys.version.split()[0],
             'packages': {name: pkg_version(name) for name in ('torch', 'transformers')},
         })
