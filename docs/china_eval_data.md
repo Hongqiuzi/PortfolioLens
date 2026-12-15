@@ -1,0 +1,28 @@
+# Chinese event benchmark: source and label protocol
+
+`data/china_eval_events.csv` is a **retrospective curated benchmark** for the China AI / AIoT brief, not a captured live RSS feed, a random sample, an exhaustive inventory, a forecast, or financial advice. It contains 34 distinct event records across final-as-of checkpoints on December 5, 10 and 14, 2026 (11, 13 and 10), using Asia/Shanghai end of day. The 34 links span 21 URL hosts; hosts are not a count of independent reporting origins.
+
+## Scope and labels
+
+The reader has a five-event review budget for China AI and relevant overseas developments, with specific attention to Hikvision and AIoT. Every headline is a short normalization or paraphrase of a real source item; it contains only information reported by the cutoff. The rationale contains the editorial judgment, not content used for ranking.
+
+- **T1 · AIoT and Hikvision:** demand is moving from routine replacements and pilot showcases to repeatable smart-campus, video, and machine-vision deployments. Sector demand only counts as a company order when supplier or contract evidence supports the attribution.
+- **T2 · Compute:** meaningful Chinese AI infrastructure orders can convert to delivery and paid service, without fresh material chip, software, or compute supply constraints. A large disclosed contract, a tested production capability, or a concrete adverse policy/fulfilment development warrants checking; none proves a financial return.
+- **T3 · Applications:** domestic model availability is becoming measurable use and paid enterprise procurement rather than only demos or announcements. A price or contract term is a signal, not proof of end-user usage.
+
+| Label | Meaning | Typical example |
+| --- | --- | --- |
+| 0 | Noise for this brief | Market mechanics, unrelated listing risk, commodity/office scope despite keyword overlap. |
+| 1 | Relevant background, insufficient new evidence for the five-item queue | Small retrofit; tender or candidate without a material contract; vague cooperation. |
+| 2 | An event warrants review against a named thesis | Announced delivery, material commercial milestone, multi-site sector award or tangible constraint. |
+
+`risk_relevant=1` is a **conditional challenge** to one of the theses above and requires label 2. A statement about risk is not enough: a contract-specific termination notice, a bill containing a concrete licensing proposal (not enacted at the cutoff), or a narrow upstream technology rule qualifies only against its named premise. Other label-2 events are not necessarily bullish; they can be supportive or bounded evidence. The input does not contain anyone's actual holdings or recommendations.
+
+## Time, provenance and scope boundaries
+
+- `snapshot_at` is a designed end-of-day checkpoint, not an observed fetch time. `published_at` is the publication time on the linked source when shown. A date-only value preserves source precision; if a ranker needs a timestamp, use 23:59:59 +08:00 as the conservative upper bound, not an observed publication time. Minute precision is written with seconds 00. A company disclosure date is not automatically the business event date. No edits or later outcomes are assumed at a historical cutoff.
+- Use original filings, public buyer notices, named agency statements and clearly attributed company publications where available. An exchange-designated newspaper or announcement portal is an accessible mirror of an issuer disclosure, not a separate corroborating source. For the model access items, the dated Shanghai Securities News and IT Home reports were cross-checked against the [DeepInfer repository](https://github.com/deepseek-ai/DeepInfer) and the [GLM-5.4 official partner API documentation](https://help.aliyun.cn/zh/model-studio/glm-5-4-by-zhipu). For the scope of the Dec. 14 Commerce Ministry response, see [the BIS public-inspection copy](https://public-inspection.federalregister.gov/2026-25447.pdf); it is a different proceeding from the Dec. 10 legislative draft.
+- The published contract with 金刚光伏 customer B differs from the later delivery/sale to customer C. The Dec. 9 并行科技 upstream rental differs from the Dec. 11 downstream customer D contract. An event is not counted a second time because of a rewrite. The Ascend conference entry concerns the multi-company ecosystem announcement, not the earlier DeepInfer release.
+- Neither **the Hikrobot spin-off case** nor **the December 3 PBOC case** is in this set. Those are prior implementation examples and should stay separate from comparative scoring. An unrelated Hikvision shareholder financing disclosure remains in the set as background.
+- Inclusion, headline normalization, and labels are from one agent-led pass with source checks. The rubric and rationale are available for student review. There is **no independent human adjudication** or inter-rater agreement estimate. The editorial set was made after seeing the code but not ranked output. It should not be described as a blind date holdout from development, or used to tune and then test the same weights. Government procurement and disclosed contracts are intentionally overrepresented. Low-label items and challenges were deliberately sampled, so prevalence, live-web coverage, and actual daily usefulness cannot be inferred.
+- Use identical candidate sets for chronological, rule-based and rule+BGE comparisons. Drop no rows silently before defining the denominator. Separate recall loss caused by channel/keyword filtering from ranking among survivors. Compare by date, disclose thin denominators, and do not mix these grades with the English company-relevance benchmark or equity-market returns.
