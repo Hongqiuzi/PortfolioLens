@@ -237,6 +237,8 @@ def issuer_headlines():
 DENIAL = re.compile(r'否认|辟谣|不属实|并未|并无|不存在|并非|不涉及|未出现|不实传闻|澄清')
 STAGE_TERMS = (
     ('未通过 / 否决', r'未获通过|未通过|未获批准|否决'),
+    ('尚未确认', r'(?:尚未|未能|没有|未)(?:正式|完成|获|取得|能)?(?:签约|交付|获批|批准|通过|中标|签订|确认)'),
+    ('计划 / 预期', r'(?:拟获批|预计|有望|计划|将于|将要|或将|可能).{0,12}(?:签约|交付|获批|通过|中标|终止)|拟获批'),
     ('股东会已通过', r'股东(?:大)?会(?:已|审议|表决|正式){0,3}通过'),
     ('董事会已通过', r'董事会(?:已|审议|表决|正式){0,3}通过'),
     ('股东会通知', r'召开.*股东(?:大)?会.*通知'),
@@ -262,7 +264,7 @@ def event_id(title, group_key):
     if group_key:
         return group_key
     compact = re.sub(r'\W+', '', normalize(title))
-    core = re.sub(r'拟签约|已签约|拟中标|已中标|拟交付|已交付|完成交付|拟议|获批|'
+    core = re.sub(r'拟签约|已签约|正式签约|拟中标|已中标|拟交付|已交付|完成交付|拟议|获批|'
                   r'董事会审议通过|股东会审议通过|签约|中标|交付|公告|最新进展', '', compact)
     signature = core if len(core) >= 8 else compact
     return hashlib.sha256(signature.encode()).hexdigest()[:20]
@@ -301,7 +303,7 @@ def story_details(article, channel, aiot):
         return
 
     proof_url = ''
-    event_date = article.published.date().isoformat() if article.date_only else ''
+    event_date = ''
     next_check = ''
     extra_links = []
     group_key = ''
@@ -311,7 +313,7 @@ def story_details(article, channel, aiot):
         # A hand-checked illustration, never an inferred voting outcome. Keep the two
         # disclosures together, and do not assign a later resolution this historical date.
         meeting_notice = '关于召开2026年第二次临时股东会的通知' in title
-        withdrawal = '海康机器人' in title and '分拆' in title and _contains(title, ('终止', '撤回'))
+        withdrawal = ('机器人' in title and '分拆' in title and _contains(title, ('终止', '撤回')))
         if ((meeting_notice or withdrawal) and not clarification
                 and datetime(2026, 12, 11, tzinfo=timezone.utc) <= article.published
                 < datetime(2026, 12, 15, tzinfo=timezone.utc)):
@@ -409,13 +411,18 @@ def same_event(item, row):
     left, right = item['title'], row['title']
     if same_model_launch(left, right):
         return True
-    if item['event_stage'] != row['event_stage'] or item['event'] != row['event']:
+    if item['event_stage'] != row['event_stage']:
         return False
     # A revised figure can be the news, even if the wording is almost identical.
     amounts = [set(re.findall(FINGERPRINT_QUANTITY, normalize(title))) for title in (left, right)]
     if all(amounts) and amounts[0] != amounts[1]:
         return False
-    return related_title(left, right)
+    # Two named parties and the same stage are stronger than generic M&A keywords.
+    if all(_contains(title, ('收购', '并购')) for title in (left, right)):
+        firms = r'[\u4e00-\u9fff]{2}(?:股份|科技|集团|实业|控股)'
+        if len(set(re.findall(firms, left)) & set(re.findall(firms, right))) >= 2:
+            return True
+    return item['event'] == row['event'] and related_title(left, right)
 
 
 def merge_coverage(lead, alternate):
@@ -434,8 +441,13 @@ def unique_stories(candidates):
             stories.append({**item, 'also_reported': [link for link in item['also_reported']
                                                        if link['url'] != item['url']]})
             continue
-        if (item['event_id'] == match['event_id'] and item['event_stage'] != match['event_stage']
-                and datetime.fromisoformat(item['published']) > datetime.fromisoformat(match['published'])):
+        if item['url'] == DETAIL_BASE + '12757889' and item['verification_url'] and item['url'] != match['url']:
+            # Prefer the issuer filing to copycat headlines for the documented case.
+            lead = dict(item)
+            merge_coverage(lead, match)
+            match.update(lead)
+        elif (item['event_id'] == match['event_id'] and item['event_stage'] != match['event_stage']
+              and datetime.fromisoformat(item['published']) > datetime.fromisoformat(match['published'])):
             # The latest stage should be the lead, even if the older headline scored higher.
             updated = {**item, 'previous_stage': match['event_stage'], 'change': 'update'}
             merge_coverage(updated, match)
@@ -475,8 +487,9 @@ def select_daily_items(stories, now, diversify):
     today = now.astimezone(CHINA_TIME).date()
     groups = {'fresh': [], 'challenge': [], 'background': []}
     for story in stories:
-        if story['event_date']:
-            days_old = (today - datetime.fromisoformat(story['event_date']).date()).days
+        if story['event_date'] or story.get('published_precision') == 'date':
+            date = story['event_date'] or story['published']
+            days_old = (today - datetime.fromisoformat(date).date()).days
             fresh, recent = days_old <= 1, days_old <= 7
         else:
             age = now - datetime.fromisoformat(story['published'])

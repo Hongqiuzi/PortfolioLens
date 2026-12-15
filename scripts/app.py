@@ -141,8 +141,12 @@ def build_handler(ranker, briefing=None, *, rules_only=False, history=True):
             self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(len(payload)))
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.end_headers()
-            self.wfile.write(payload)
+            try:
+                self.end_headers()
+                self.wfile.write(payload)
+            except (BrokenPipeError, ConnectionResetError):
+                # Switching topics may cancel the previous request before its feeds return.
+                self.close_connection = True
 
         def send_json(self, status, value):
             self.send_bytes(status, json.dumps(value, allow_nan=False).encode(), 'application/json')
