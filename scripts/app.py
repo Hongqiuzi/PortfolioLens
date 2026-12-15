@@ -201,13 +201,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--open-browser', action='store_true', help='Open the brief after the server binds.')
-    parser.add_argument('--rules-only', action='store_true', help='Use the non-neural Chinese ranker without loading BGE.')
+    mapping = parser.add_mutually_exclusive_group()
+    mapping.add_argument('--rules-only', action='store_true', help='Use lightweight Chinese rules (the default).')
+    mapping.add_argument('--with-bge', action='store_true', help='Enable the experimental BGE Chinese title ranker.')
     parser.add_argument('--no-history', action='store_true', help='Disable local brief snapshots and event history.')
     parser.add_argument('--base-model', type=Path)
     parser.add_argument('--checkpoint', type=Path, default=DEFAULT_CHECKPOINT)
     args = parser.parse_args()
     ranker = Ranker(args.base_model, args.checkpoint)
-    handler = build_handler(ranker, rules_only=args.rules_only, history=not args.no_history)
+    handler = build_handler(ranker, rules_only=not args.with_bge, history=not args.no_history)
     with ThreadingHTTPServer(('127.0.0.1', args.port), handler) as server:
         url = f'http://127.0.0.1:{server.server_port}/'
         print(f'PortfolioLens running at {url}', flush=True)

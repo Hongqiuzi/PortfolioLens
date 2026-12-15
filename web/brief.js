@@ -177,7 +177,7 @@ function showBrief(brief, {keepBackgroundOpen = false} = {}) {
   if (brief.cached) summary.push('显示上次快照，可能过时', '内容截至' + snapshotTime(brief));
   else summary.push(snapshotTime(brief) + ' 获取');
   if (partial && !brief.cached) summary.push('部分来源未刷新');
-  const modelName = brief.ranker === 'bge-small-zh-v1.5' ? '中文 BGE 排序' : '规则模式（未使用 BGE）';
+  const modelName = brief.ranker === 'bge-small-zh-v1.5' ? '中文 BGE 排序' : '规则排序（未使用 BGE）';
   summary.push(modelName);
   setStatus(summary.join(' · '), brief.cached ? 'stale' : partial || brief.ranker !== 'bge-small-zh-v1.5' ? 'limited' : 'live');
 
