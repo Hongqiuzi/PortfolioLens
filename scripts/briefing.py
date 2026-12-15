@@ -1,4 +1,6 @@
 """Build a dated, source-linked industry brief from Chinese news search feeds."""
+import hashlib
+import math
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -12,6 +14,7 @@ from urllib.request import Request, urlopen
 from xml.etree import ElementTree
 
 from scripts.dataset import normalize
+from scripts.disclosures import ISSUER_SOURCE, DETAIL_BASE, read_disclosures
 
 FEED_URL = 'https://news.google.com/rss/search'
 DAYS = 14
@@ -66,12 +69,13 @@ class Headline:
     source: str
     published: datetime
     url: str
+    date_only: bool = False
 
 
 CHANNELS = (
     Channel(
         '海康公司动态',
-        '("海康威视" OR "海康机器人") (分拆 OR 财报 OR 业绩 OR 中标 OR 订单 OR 回购 OR 并购)',
+        '("海康威视" OR "海康机器人") (分拆 OR 财报 OR 业绩 OR 中标 OR 订单 OR 回购 OR 并购 OR 股东会)',
         COMPANY_TERMS,
     ),
     Channel(
@@ -127,7 +131,7 @@ AIOT_RISK = Channel(
 EVENTS = (
     ('财报与业绩', ('财报', '季度报告', '半年报', '年报', '业绩预告', '净利润', '营收', '毛利率', '业绩'), 6,
      '复核收入、利润率、现金流和分业务增速，看原有的增长预期是否还成立。'),
-    ('资本与竞争', ('终止分拆', '撤回上市', '拟收购', '收购', '并购', '买下', '分拆', '回购', '融资', '增资'), 5,
+    ('资本与竞争', ('股东会决议', '股东大会决议', '临时股东会的通知', '年度股东会的通知', '终止分拆', '撤回上市', '拟收购', '收购', '并购', '买下', '分拆', '回购', '融资', '增资'), 5,
      '核对交易条件、资金来源及对产能或竞争格局的实际影响。'),
     ('中标与签约', ('中标', '签约', '签订合同', '获订单', '新订单'), 5,
      '核对采购标的、参与企业、项目金额和付款条件，判断哪些企业有机会把需求变成收入。'),
@@ -225,14 +229,56 @@ def substantial_bid(title):
     return False
 
 
+def issuer_headlines():
+    return [Headline(title, ISSUER_SOURCE, stamp, url, date_only=True)
+            for title, stamp, url in read_disclosures()]
+
+
+DENIAL = re.compile(r'否认|辟谣|不属实|并未|并无|不存在|并非|不涉及|未出现|不实传闻|澄清')
+STAGE_TERMS = (
+    ('未通过 / 否决', r'未获通过|未通过|未获批准|否决'),
+    ('股东会已通过', r'股东(?:大)?会(?:已|审议|表决|正式){0,3}通过'),
+    ('董事会已通过', r'董事会(?:已|审议|表决|正式){0,3}通过'),
+    ('股东会通知', r'召开.*股东(?:大)?会.*通知'),
+    ('股东会决议待核', r'股东(?:大)?会决议'),
+    ('延期 / 暂停', r'交付延迟|延期交付|暂停采购|延期'),
+    ('终止 / 取消', r'终止|取消|撤回'),
+    ('拟议', r'拟签约|拟中标|拟收购|拟交付|拟采购|拟议|计划签约|计划交付|拟分拆'),
+    ('获批', r'获批|获准|审议通过'),
+    ('签约', r'签订合同|签约'),
+    ('中标', r'中标'),
+    ('交付', r'完成交付|已交付|批量交付'),
+)
+
+
+def classify_stage(title):
+    if DENIAL.search(title):
+        return '澄清 / 否认'
+    return next((stage for stage, pattern in STAGE_TERMS if re.search(pattern, title)), '报道线索')
+
+
+def event_id(title, group_key):
+    """Conservative stage-independent key; keep quantities and entities to avoid conflation."""
+    if group_key:
+        return group_key
+    compact = re.sub(r'\W+', '', normalize(title))
+    core = re.sub(r'拟签约|已签约|拟中标|已中标|拟交付|已交付|完成交付|拟议|获批|'
+                  r'董事会审议通过|股东会审议通过|签约|中标|交付|公告|最新进展', '', compact)
+    signature = core if len(core) >= 8 else compact
+    return hashlib.sha256(signature.encode()).hexdigest()[:20]
+
+
 def story_details(article, channel, aiot):
     title = normalize(article.title)
     if (not _contains(title, channel.terms) or _contains(title, MARKET_NOISE)
             or _contains(normalize(article.source), NOISY_SOURCES)):
         return
     export_constraint = re.search(r'收紧[^，。；：]{0,16}出口许可|出口许可[^，。；：]{0,8}收紧', title)
-    challenge = _contains(title, CAUTION_TERMS) or export_constraint is not None
-    if channel.challenge_only and not challenge:
+    risk_terms = _contains(title, CAUTION_TERMS) or export_constraint is not None
+    stage = classify_stage(title)
+    clarification = risk_terms and stage == '澄清 / 否认'
+    challenge = bool(risk_terms and not clarification)
+    if channel.challenge_only and not risk_terms:
         return
     if aiot and re.search(r'(?<![a-z])etf(?![a-z])', title):
         return
@@ -246,29 +292,43 @@ def story_details(article, channel, aiot):
         if _contains(title, terms):
             break
     else:
-        if not challenge:
+        if not risk_terms:
             return
         name, strength = '经营与供应约束', 4
         reason = '核对约束的适用范围、时间和实际影响，跟踪订单、收入预期或交付计划是否因此调整。'
 
-    if direct and name in {'中标与签约', '招采与改造'} and not substantial_bid(title):
+    if direct and not risk_terms and name in {'中标与签约', '招采与改造'} and not substantial_bid(title):
         return
 
     proof_url = ''
-    event_date = ''
+    event_date = article.published.date().isoformat() if article.date_only else ''
+    next_check = ''
+    extra_links = []
     group_key = ''
     relation = '板块信号'
     if direct:
         relation = '海康直接相关'
-        if ('海康机器人' in title and '分拆' in title and _contains(title, ('终止', '撤回'))
+        # A hand-checked illustration, never an inferred voting outcome. Keep the two
+        # disclosures together, and do not assign a later resolution this historical date.
+        meeting_notice = '关于召开2026年第二次临时股东会的通知' in title
+        withdrawal = '海康机器人' in title and '分拆' in title and _contains(title, ('终止', '撤回'))
+        if ((meeting_notice or withdrawal) and not clarification
                 and datetime(2026, 12, 11, tzinfo=timezone.utc) <= article.published
                 < datetime(2026, 12, 15, tzinfo=timezone.utc)):
             group_key = 'hikrobot-spin-off-withdrawal-20261211'
             proof_url = EXCHANGE_ANNOUNCEMENT
             event_date = '2026-12-11'
             strength = 8
+            challenge = True
+            stage = '董事会已通过，待股东会审议'
             reason = ('12 月 11 日董事会通过终止分拆议案，公告载明尚需股东会审议。'
-                      '先调整对独立上市和融资节奏的预期，再用订单、交付和分部业绩判断经营进展。')
+                      '这影响独立融资安排，不能据此判断机器视觉需求转弱。')
+            next_check = '核对 12 月 28 日股东会表决结果，再跟踪撤回进度。'
+            extra_links = [{'title': '关于召开2026年第二次临时股东会的通知', 'source': ISSUER_SOURCE,
+                            'url': DETAIL_BASE + '12757885', 'published': '2026-12-12T00:00:00+08:00'}]
+        elif '股东会' in title or '股东大会' in title:
+            reason = '仅从标题无法确认表决内容或结果。'
+            next_check = '打开公告，核对议案、表决结果与生效条件，区分通知和决议。'
         elif name == '资本与竞争':
             reason = '核对公告里的生效条件和后续安排，再判断估值、资本开支或融资假设是否变化。'
     elif ('进一步完善人工智能企业融资支持体系' in title
@@ -283,16 +343,26 @@ def story_details(article, channel, aiot):
     elif aiot and channel.name == '机器视觉与工业自动化':
         reason += ' 对照海康机器人的工业相机、视觉检测或工厂物流业务，核对产品和客户是否重叠。'
 
-    if challenge and not proof_url:
-        reason += ' 检查是否有公告、客户反馈或后续数据支持这个风险信号。'
+    if clarification:
+        reason = '标题涉及澄清或否认，不能据此认定风险已经发生或已经解除。'
+        next_check = '回看原始说法和澄清范围，核对双方公告及后续履约数据。'
+    elif challenge and not proof_url:
+        next_check = '检查公告、客户反馈或后续数据能否证实这一风险线索。'
+    evidence = ('已核对来源' if proof_url else
+                '公司公告转载 · 待核正文' if article.date_only else '标题线索 · 待核对')
 
     source_weight = next(
         (len(SOURCE_RANK) - i for i, name in enumerate(SOURCE_RANK) if name in article.source), 0
     )
+    if article.date_only:
+        source_weight = len(SOURCE_RANK) + 1
     return {
         'title': article.title, 'source': article.source, 'published': article.published.isoformat(),
         'url': article.url, 'channel': channel.name, 'relation': relation, 'event': name,
         'impact': reason, 'verification_url': proof_url, 'event_date': event_date, 'challenge': challenge,
+        'published_precision': 'date' if article.date_only else 'time',
+        'event_id': event_id(title, group_key), 'event_stage': stage, 'evidence_status': evidence,
+        'next_check': next_check or reason, 'change': 'new', 'also_reported': extra_links,
         'thesis': {
             '财报与业绩': '盈利预期', '资本与竞争': '融资与竞争格局', '中标与签约': '收入可见度',
             '政策与标准': '政策与采购条件', '订单与交付': '需求与产能', '商用与定价': '变现与成本',
@@ -331,44 +401,73 @@ def same_model_launch(left, right):
     return bool(shared_duration and _contains(left + right, ('发布', '推出', '上线')))
 
 
+def same_event(item, row):
+    if item['url'] == row['url'] or item['event_id'] == row['event_id']:
+        return True
+    if abs(datetime.fromisoformat(item['published']) - datetime.fromisoformat(row['published'])) > timedelta(days=3):
+        return False
+    left, right = item['title'], row['title']
+    if same_model_launch(left, right):
+        return True
+    if item['event_stage'] != row['event_stage'] or item['event'] != row['event']:
+        return False
+    # A revised figure can be the news, even if the wording is almost identical.
+    amounts = [set(re.findall(FINGERPRINT_QUANTITY, normalize(title))) for title in (left, right)]
+    if all(amounts) and amounts[0] != amounts[1]:
+        return False
+    return related_title(left, right)
+
+
+def merge_coverage(lead, alternate):
+    links = {}
+    for report in lead['also_reported'] + [alternate] + alternate['also_reported']:
+        if report['url'] != lead['url']:
+            links[report['url']] = {key: report[key] for key in ('title', 'source', 'url', 'published')}
+    lead['also_reported'] = list(links.values())[:4]
+
+
 def unique_stories(candidates):
-    seen_urls = set()
-    seen_groups = set()
     stories = []
-    for item, _, group in sorted(candidates, key=lambda row: row[1], reverse=True):
-        if item['url'] in seen_urls or (group and group in seen_groups):
+    for item, _, _ in sorted(candidates, key=lambda row: row[1], reverse=True):
+        match = next((row for row in stories if same_event(item, row)), None)
+        if match is None:
+            stories.append({**item, 'also_reported': [link for link in item['also_reported']
+                                                       if link['url'] != item['url']]})
             continue
-        published = datetime.fromisoformat(item['published'])
-        if any(
-            abs(published - datetime.fromisoformat(row['published'])) <= timedelta(days=3)
-            and ((item['event'] == row['event'] and related_title(item['title'], row['title']))
-                 or same_model_launch(item['title'], row['title']))
-            for row in stories
-        ):
-            continue
-        seen_urls.add(item['url'])
-        if group:
-            seen_groups.add(group)
-        stories.append(item)
+        if (item['event_id'] == match['event_id'] and item['event_stage'] != match['event_stage']
+                and datetime.fromisoformat(item['published']) > datetime.fromisoformat(match['published'])):
+            # The latest stage should be the lead, even if the older headline scored higher.
+            updated = {**item, 'previous_stage': match['event_stage'], 'change': 'update'}
+            merge_coverage(updated, match)
+            match.update(updated)
+        else:
+            merge_coverage(match, item)
     return stories
 
 
-def rank_by_market_relevance(candidates, model, now):
-    if not candidates or model is None:
-        return candidates, 'rules'
-    try:
-        margins = model.margins([item['title'] for item, _, _ in candidates])
-    except (ImportError, OSError, RuntimeError, ValueError):
-        return candidates, 'rules'
+def priority_score(direct, strength, published, now, margin=0.0):
+    days_old = max(0, (now - published).total_seconds() / 86400)
+    return strength + 15 * margin + 0.5 * direct + max(0, 1 - days_old / 7)
+
+
+def rank_by_market_relevance(candidates, model, now, *, minimum_margin=None):
+    """Use the same base score in both paths. No hard semantic cutoff in production."""
+    margins = [0.0] * len(candidates)
+    mode = 'rules'
+    if model is not None and candidates:
+        try:
+            values = list(model.margins([item['title'] for item, _, _ in candidates]))
+            if len(values) == len(candidates) and all(math.isfinite(value) for value in values):
+                margins, mode = values, 'bge-small-zh-v1.5'
+        except (ImportError, OSError, RuntimeError, ValueError, TypeError):
+            pass
     ranked = []
     for (item, (direct, strength, source, date), group), margin in zip(candidates, margins, strict=True):
-        if margin < -0.065 and not item['verification_url']:
+        if minimum_margin is not None and mode != 'rules' and margin < minimum_margin and not item['verification_url']:
             continue
-        days_old = max(0, (now - date).total_seconds() / 86400)
-        recency = max(0, 1 - days_old / 7)
-        priority = strength + 15 * margin + 0.5 * direct + recency
+        priority = priority_score(direct, strength, date, now, margin)
         ranked.append((item, (priority, source, date), group))
-    return ranked, 'bge-small-zh-v1.5'
+    return ranked, mode
 
 
 def select_daily_items(stories, now, diversify):
@@ -382,7 +481,9 @@ def select_daily_items(stories, now, diversify):
         else:
             age = now - datetime.fromisoformat(story['published'])
             fresh, recent = age <= timedelta(hours=48), age <= timedelta(days=7)
-        if story['challenge'] and recent:
+        if story.get('shown_on', today.isoformat()) < today.isoformat():
+            groups['background'].append(story)
+        elif story['challenge'] and recent:
             groups['challenge'].append(story)
         else:
             groups['fresh' if fresh else 'background'].append(story)
@@ -391,6 +492,8 @@ def select_daily_items(stories, now, diversify):
     publishers = Counter()
     selected = {}
     for section, limit in (('challenge', 2), ('fresh', 5), ('background', 2)):
+        if section == 'fresh':
+            limit -= len(selected['challenge'])
         selected[section] = []
         for story in groups[section]:
             channel = story['channel']
@@ -408,7 +511,7 @@ def select_daily_items(stories, now, diversify):
     return selected['fresh'] + selected['challenge'] + selected['background']
 
 
-def build_brief(topic, fetch=None, now=None, model=None):
+def build_brief(topic, fetch=None, now=None, model=None, *, history=None):
     if not isinstance(topic, str) or not 1 <= len(topic.strip()) <= 80:
         raise ValueError('请输入 1–80 个字符的板块或公司名称。')
     display, channels = watch_channels(topic)
@@ -424,21 +527,27 @@ def build_brief(topic, fetch=None, now=None, model=None):
     publishers = PUBLISHERS if fetch is None and aiot else ()
     fetch_search = fetch or fetch_headlines
     active_sources = []
+    diagnostics = []
     with ThreadPoolExecutor(max_workers=min(8, len(channels) + len(publishers))) as pool:
         tasks = [(channel.name, channel, pool.submit(fetch_search, channel.query)) for channel in channels]
         tasks += [(name, None, pool.submit(read_rss, url, domain, name)) for name, domain, url in publishers]
+        if fetch is None and aiot:
+            tasks.append((ISSUER_SOURCE, CHANNELS[0], pool.submit(issuer_headlines)))
         for name, channel, task in tasks:
             try:
                 headlines = task.result()
-            except RuntimeError:
+            except (RuntimeError, OSError):
                 failed.append(name)
+                diagnostics.append({'name': name, 'state': 'failed', 'count': 0, 'latest': None})
                 continue
-            active_sources.append(name if channel is None else 'Google News 中文')
-            for article in headlines:
-                if not lower <= article.published <= upper:
-                    continue
+            active_sources.append(name if channel is None or name == ISSUER_SOURCE else 'Google News 中文')
+            valid = [row for row in headlines if lower <= row.published <= upper]
+            latest = max((row.published for row in headlines if row.published <= upper), default=None)
+            diagnostics.append({'name': name, 'state': 'ok' if valid else 'stale' if latest else 'empty',
+                                'count': len(valid), 'latest': latest.isoformat() if latest else None})
+            for article in valid:
                 seen.add(article.url)
-                if article.published >= timestamp - timedelta(hours=24):
+                if not article.date_only and article.published >= timestamp - timedelta(hours=24):
                     recent.add(article.url)
                 if article.published.astimezone(CHINA_TIME).date() == timestamp.astimezone(CHINA_TIME).date():
                     today.add(article.url)
@@ -447,11 +556,30 @@ def build_brief(topic, fetch=None, now=None, model=None):
                     if details:
                         candidates.append(details)
     ranked_candidates, mode = rank_by_market_relevance(candidates, model, timestamp)
-    items = select_daily_items(unique_stories(ranked_candidates), timestamp, display == DEFAULT_TOPIC)
-    return {
+    stories = unique_stories(ranked_candidates)
+    if not seen:
+        note = '没有可用的近期数据，请检查来源状态。' if active_sources else '当前无法连接新闻源。'
+    elif not candidates:
+        note = '本次没有通过初筛的标题，未调用模型。'
+    elif mode != 'rules':
+        note = 'BGE 仅调整标题排序，未核验正文。'
+    elif model is None:
+        note = '已选择轻量规则模式。'
+    else:
+        note = '中文模型暂不可用，已按同一套基础规则排序。'
+    brief = {
         'topic': display, 'fetched_at': timestamp.isoformat(), 'days': DAYS, 'seen': len(seen),
         'today': len(today), 'recent': len(recent), 'ranker': mode, 'sources': list(dict.fromkeys(active_sources)),
         'channels': [channel.name for channel in channels], 'unavailable': failed,
-        'status': 'unavailable' if not active_sources else 'partial' if failed else 'live',
-        'items': items,
+        'status': 'unavailable' if not active_sources else 'partial' if failed or not seen else 'live',
+        'cached': False, 'cached_at': None, 'refresh_attempt_at': timestamp.isoformat(),
+        'source_health': diagnostics, 'ranker_note': note,
     }
+
+    def select(rows):
+        return select_daily_items(rows, timestamp, display == DEFAULT_TOPIC)
+
+    if history is not None:
+        return history.finish(brief, stories, timestamp, select)
+    brief['items'] = select(stories)
+    return brief

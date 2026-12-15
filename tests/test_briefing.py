@@ -48,7 +48,7 @@ class BriefTests(unittest.TestCase):
         failed = build_brief('AIoT', missing, now=NOW)
         self.assertEqual(failed['status'], 'unavailable')
         self.assertEqual(len(failed['unavailable']), 4)
-        self.assertEqual(build_brief('AIoT', feeds(), now=NOW)['status'], 'live')
+        self.assertEqual(build_brief('AIoT', feeds(), now=NOW)['status'], 'partial')
 
     def test_main_ai_watchlist_runs_model_and_still_covers_aiot(self):
         chip = headline('国产算力设备交付进入批量阶段', 'chip')

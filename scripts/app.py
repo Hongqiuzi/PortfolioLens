@@ -10,6 +10,7 @@ from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, urlsplit
 
+from scripts.brief_history import BriefHistory
 from scripts.briefing import DEFAULT_TOPIC, build_brief
 from scripts.dataset import ROOT, expand_company_query
 from scripts.experiment import DEFAULT_CHECKPOINT
@@ -126,11 +127,13 @@ class Ranker:
         }
 
 
-def build_handler(ranker, briefing=None):
-    market_ranker = MarketRanker()
+def build_handler(ranker, briefing=None, *, rules_only=False, history=True):
     if briefing is None:
+        market_ranker = None if rules_only else MarketRanker()
+        history_store = BriefHistory() if history else None
+
         def briefing(topic):
-            return build_brief(topic, model=market_ranker)
+            return build_brief(topic, model=market_ranker, history=history_store)
 
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, payload, content_type):
@@ -194,11 +197,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8000)
     parser.add_argument('--open-browser', action='store_true', help='Open the brief after the server binds.')
+    parser.add_argument('--rules-only', action='store_true', help='Use the non-neural Chinese ranker without loading BGE.')
+    parser.add_argument('--no-history', action='store_true', help='Disable local brief snapshots and event history.')
     parser.add_argument('--base-model', type=Path)
     parser.add_argument('--checkpoint', type=Path, default=DEFAULT_CHECKPOINT)
     args = parser.parse_args()
     ranker = Ranker(args.base_model, args.checkpoint)
-    with ThreadingHTTPServer(('127.0.0.1', args.port), build_handler(ranker)) as server:
+    handler = build_handler(ranker, rules_only=args.rules_only, history=not args.no_history)
+    with ThreadingHTTPServer(('127.0.0.1', args.port), handler) as server:
         url = f'http://127.0.0.1:{server.server_port}/'
         print(f'PortfolioLens running at {url}', flush=True)
         if args.open_browser and not webbrowser.open_new_tab(url):
