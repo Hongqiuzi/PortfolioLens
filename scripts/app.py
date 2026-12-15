@@ -17,6 +17,7 @@ from scripts.experiment import DEFAULT_CHECKPOINT
 from scripts.market_model import MarketRanker
 from scripts.rank import lexical_scores
 
+ENGLISH_DEFAULT_TOPIC = 'AI & technology'
 MAX_BYTES = 2_000_000
 MAX_ARTICLES = 1000
 METHODS = ('tfidf', 'pretrained', 'finetuned')
@@ -127,13 +128,22 @@ class Ranker:
         }
 
 
-def build_handler(ranker, briefing=None, *, rules_only=False, history=True):
+def build_handler(ranker, briefing=None, *, english_briefing=None, rules_only=False, history=True):
     if briefing is None:
         market_ranker = None if rules_only else MarketRanker()
         history_store = BriefHistory() if history else None
 
         def briefing(topic):
             return build_brief(topic, model=market_ranker, history=history_store)
+
+    if english_briefing is None:
+        # Keep English use separate from existing Chinese topic history.
+        english_history = BriefHistory(BriefHistory().directory / 'en') if history else None
+
+        def english_briefing(topic):
+            from scripts.global_brief import build_global_brief
+
+            return build_global_brief(topic, history=english_history)
 
     class Handler(BaseHTTPRequestHandler):
         def send_bytes(self, status, payload, content_type):
@@ -155,8 +165,14 @@ def build_handler(ranker, briefing=None, *, rules_only=False, history=True):
             url = urlsplit(self.path)
             if url.path == '/brief':
                 try:
-                    topic = parse_qs(url.query, keep_blank_values=True).get('topic', [DEFAULT_TOPIC])[0]
-                    result = briefing(topic)
+                    query = parse_qs(url.query, keep_blank_values=True, max_num_fields=16)
+                    language = query.get('lang', ['zh'])[0]
+                    if language not in {'en', 'zh'}:
+                        raise ValueError('Choose lang=en or lang=zh.')
+                    default_topic = ENGLISH_DEFAULT_TOPIC if language == 'en' else DEFAULT_TOPIC
+                    topic = query.get('topic', [default_topic])[0]
+                    fetch_brief = english_briefing if language == 'en' else briefing
+                    result = {**fetch_brief(topic), 'language': language}
                 except ValueError as error:
                     self.send_json(HTTPStatus.BAD_REQUEST, {'error': str(error)})
                     return
