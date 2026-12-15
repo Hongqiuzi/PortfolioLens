@@ -81,23 +81,26 @@ class LiveDesignTests(unittest.TestCase):
         meeting = Headline('海康威视：关于召开2026年第二次临时股东会的通知',
                            ISSUER_SOURCE, NOW - DAY*2, DETAIL_BASE + '12757885', True)
         press = report('海康威视终止分拆机器人子公司上市，已筹划5年', 'press')
+        ticker = report('002415终止分拆，撤回子公司IPO申请', 'ticker')
+        ipo = report('海康机器人60亿元IPO计划终止，曾遭监管问询', 'ipo')
         with (patch('scripts.briefing.issuer_headlines', return_value=[meeting, disclosure]),
-              patch('scripts.briefing.fetch_headlines', side_effect=company(press)),
+              patch('scripts.briefing.fetch_headlines', side_effect=company(press, ticker, ipo)),
               patch('scripts.briefing.read_rss', return_value=[])):
             brief = build_brief('海康', now=NOW)
         self.assertEqual(len(brief['items']), 1)
         row = brief['items'][0]
         self.assertEqual(row['url'], disclosure.url)
-        self.assertEqual({r['url'] for r in row['also_reported']}, {meeting.url, press.url})
+        self.assertEqual({r['url'] for r in row['also_reported']}, {meeting.url, press.url, ticker.url, ipo.url})
         self.assertIn('12 月 28 日', row['next_check'])
         self.assertIn('不能据此判断', row['impact'])
 
     def test_two_firms_same_approval_different_angles(self):
         a = report('由电商服务跨界机器视觉！狮头股份收购利珀科技获批，提示业绩承诺风险', 'a')
         b = report('狮头股份拟6.62亿元收购利珀科技获批，切入机器视觉领域', 'b')
-        result = build_brief('海康', lambda q: [a, b] if q == CHANNELS[2].query else [], NOW)
+        c = report('狮头股份收购利珀科技获证监会注册批复，推进机器视觉业务布局', 'c')
+        result = build_brief('海康', lambda q: [a, b, c] if q == CHANNELS[2].query else [], NOW)
         self.assertEqual(len(result['items']), 1)
-        self.assertEqual(len(result['items'][0]['also_reported']), 1)
+        self.assertEqual(len(result['items'][0]['also_reported']), 2)
 
 
 class RecoveryTests(unittest.TestCase):

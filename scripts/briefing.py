@@ -246,7 +246,7 @@ STAGE_TERMS = (
     ('延期 / 暂停', r'交付延迟|延期交付|暂停采购|延期'),
     ('终止 / 取消', r'终止|取消|撤回'),
     ('拟议', r'拟签约|拟中标|拟收购|拟交付|拟采购|拟议|计划签约|计划交付|拟分拆'),
-    ('获批', r'获批|获准|审议通过'),
+    ('获批', r'获批|获准|审议通过|获证监会注册批复|获注册批复'),
     ('签约', r'签订合同|签约'),
     ('中标', r'中标'),
     ('交付', r'完成交付|已交付|批量交付'),
@@ -313,10 +313,14 @@ def story_details(article, channel, aiot):
         # A hand-checked illustration, never an inferred voting outcome. Keep the two
         # disclosures together, and do not assign a later resolution this historical date.
         meeting_notice = '关于召开2026年第二次临时股东会的通知' in title
-        withdrawal = ('机器人' in title and '分拆' in title and _contains(title, ('终止', '撤回')))
-        if ((meeting_notice or withdrawal) and not clarification
+        # A ticker-only repost or an IPO headline is not a second, independent event.
+        withdrawal = (('分拆' in title or ('机器人' in title and 'ipo' in title))
+                      and _contains(title, ('终止', '撤回', '撤单'))
+                      and not _contains(title, ('股东会', '股东大会', '终止审核', '同意撤回', '批准撤回')))
+        if ((meeting_notice or withdrawal) and stage != '澄清 / 否认'
                 and datetime(2026, 12, 11, tzinfo=timezone.utc) <= article.published
                 < datetime(2026, 12, 15, tzinfo=timezone.utc)):
+            name = '资本与竞争'
             group_key = 'hikrobot-spin-off-withdrawal-20261211'
             proof_url = EXCHANGE_ANNOUNCEMENT
             event_date = '2026-12-11'
