@@ -4,6 +4,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from difflib import SequenceMatcher
 from functools import lru_cache
 from html import unescape
@@ -79,8 +80,16 @@ SEARCH_CYBER = 'earnings OR revenue OR guidance OR funding OR acquisition OR con
 NOISE = re.compile(
     r'\b(?:how to|what is|buyers? guide|shopping guide|price target|stock picks?|stocks to buy|'
     r'market size report|best (?:stocks|deals|tools|apps|laptops|gadgets)|stock market today|live blog|'
-    r'earnings preview|earnings date|earnings calendar|sponsored|press roundup|opinion|stock (?:rises|falls|jumps|dips)|'
-    r'review:|giveaway)\b', re.I,
+    r'earnings preview|earnings date|earnings calendar|sponsored|press roundup|opinion|giveaway|'
+    r'morning call sheet|weekly recap|market wrap|stock (?:rises|falls|jumps|dips|pops|surges|slides|sinks|'
+    r'plunges|rallies))\b|\breview:', re.I,
+)
+COMMENTARY = re.compile(
+    r'\b(?:should|needs? to|has to|ought to) (?:[\w-]+ ){0,12}'
+    r'(?:cut|lower|trim|reduce|reset|raise|slash|cancel|delay|halt)\b|'
+    r'\banalysts? (?:eye|weigh|debate|predict|expect|urge|suggest|speculate)\b|'
+    r"\bwhat(?:'s| is) priced in\b|\btrad(?:es|ing) at .{0,70}\b(?:earnings|revenue|sales|ebitda)\b|"
+    r'\b\d+(?:\.\d+)?\s*(?:x|times)\s+(?:[\w’\'-]+ ){0,5}(?:earnings|sales|revenue|ebitda)\b', re.I,
 )
 # The product covers the cybersecurity industry as a business, not incidents or techniques.
 TECHNICAL_CYBER = re.compile(
@@ -110,9 +119,19 @@ RISK = re.compile(
     r'(?:misses|missed) (?:[\w-]+ ){0,3}(?:estimates|expectations|forecast)|layoffs?|job cuts?)\b', re.I,
 )
 CURRENCIES = re.compile(
-    r'(?:[$€£]\s*\d+(?:[,.]\d+)*(?:\s*(?:billions?|millions?|[bmpk])\b)?|'
-    r'\d+(?:[,.]\d+)*\s*(?:billion|million)\s+(?:dollars|euros|pounds)\b)', re.I,
+    r'([$€£])\s*(\d+(?:,\d{3})*(?:\.\d+)?)(?:\s*(trillions?|billions?|millions?|'
+    r'thousands?|tn|bn|mn|[tbmk])\b)?', re.I,
 )
+CURRENCY_CODES = {'$': 'usd', '€': 'eur', '£': 'gbp'}
+MONEY_SCALE = {'t': 10**12, 'b': 10**9, 'm': 10**6, 'k': 10**3}
+FUNDING = {'funding', 'round', 'financing', 'raise', 'fundraise', 'valuation'}
+FUNDING_NOISE = FUNDING | {
+    'back', 'backs', 'backing', 'closes', 'reveals', 'startup', 'investment', 'new',
+    'fresh', 'company', 'substantial', 'cool', 'million', 'billion', 'ai',
+}
+SHIPMENT_PAUSE = {'pause', 'shipment'}
+SHIPMENT_NOISE = SHIPMENT_PAUSE | {'ai', 'chip', 'product', 'company', 'device', 'orders'}
+
 
 EVENTS = (
     ('Earnings & guidance', r'\b(?:earnings|revenue|profit(?:s|ability)?|'
@@ -212,8 +231,17 @@ def _published(article):
     return article.published.astimezone(timezone.utc)
 
 
+def _money(match):
+    symbol, number, suffix = match.groups()
+    suffix = (suffix or '').lower()
+    unit = 'k' if suffix.startswith('thousand') else suffix[:1]
+    amount = Decimal(number.replace(',', '')) * MONEY_SCALE.get(unit, 1)
+    return CURRENCY_CODES[symbol] + format(amount.normalize(), 'f').replace('.', '_')
+
+
 def _event_tokens(title):
-    clean = re.sub(r"(?<=\w)['’]s\b", '', normalize(title))
+    clean = CURRENCIES.sub(_money, normalize(title))
+    clean = re.sub(r"(?<=\w)['’]s\b", '', clean)
     return tuple(EQUIVALENT.get(word, word) for word in re.findall(r'\b\w+\b', clean) if word not in STOP)
 
 
@@ -223,7 +251,7 @@ def _candidate(article, watch, now, direct):
     source = ' '.join(unescape(article.source).split())
     url = _url(article.url)
     if (not title or not source or not url or NOISE.search(normalized) or TECHNICAL_CYBER.search(normalized)
-            or not any(_phrase(term).search(normalized) for term in watch.terms)):
+            or COMMENTARY.search(normalized) or not any(_phrase(term).search(normalized) for term in watch.terms)):
         return None
     category = next((event for event in EVENTS if re.search(event[1], normalized, re.I)), None)
     risk_hint = bool(RISK.search(normalized))
@@ -284,7 +312,8 @@ def _candidate(article, watch, now, direct):
         'event_stage': stage, 'evidence_status': 'Headline only; not independently verified',
         'next_check': check, 'change': 'new', 'also_reported': [],
     }
-    return score, published_at, tokens, set(CURRENCIES.findall(normalized)), item
+    amounts = {_money(match) for match in CURRENCIES.finditer(normalized)}
+    return score, published_at, tokens, amounts, item
 
 
 def _dedupe(candidates):
@@ -300,9 +329,24 @@ def _dedupe(candidates):
             if (abs(date - prior_date) > FRESH_AGE or item['challenge'] != prior['challenge']
                     or (amounts and prior_amounts and amounts != prior_amounts)):
                 continue
-            if (tokens == prior_tokens or
-                    (len(words & set(prior_tokens)) >= 5 and
-                     SequenceMatcher(None, tokens, prior_tokens, autojunk=False).ratio() >= .86)):
+            prior_words = set(prior_tokens)
+            common = words & prior_words
+            same_funding = (
+                item['event'] == prior['event'] == 'Deals & funding'
+                and len(amounts) == 1 and amounts == prior_amounts
+                and bool(words & FUNDING) and bool(prior_words & FUNDING)
+                and ('valuation' in words) == ('valuation' in prior_words)
+                and len(common - FUNDING_NOISE - amounts) >= 2
+            )
+            # Only cluster paraphrased shipping pauses when the action and two
+            # extra terms (typically company and market) agree.
+            same_shipment = (
+                item['event'] == prior['event'] == 'Capacity & costs'
+                and item['challenge'] and SHIPMENT_PAUSE <= common
+                and len(common - SHIPMENT_NOISE) >= 2
+            )
+            if (tokens == prior_tokens or same_funding or same_shipment or
+                    (len(common) >= 5 and SequenceMatcher(None, tokens, prior_tokens, autojunk=False).ratio() >= .86)):
                 match = prior
                 break
         if match is not None:
@@ -317,9 +361,10 @@ def _dedupe(candidates):
 
 def _select(items, now):
     fresh, risks, background = [], [], []
+    today = now.date().isoformat()
     for item in items:
         age = now - datetime.fromisoformat(item['published'])
-        if age > FRESH_AGE:
+        if age > FRESH_AGE or item.get('shown_on', today) < today:
             background.append({**item, 'section': 'background'})
         elif item['challenge']:
             risks.append({**item, 'section': 'challenge'})
