@@ -1,20 +1,20 @@
 # PortfolioLens
 
-A Windows-friendly, local-first China AI news brief for a five-event reading budget. Follow China AI broadly or switch to AIoT / Hikvision. The project also includes a controlled APAN 5910 experiment on company-relevant English financial news.
+**Choose a sector. Read up to five market events.** PortfolioLens is a local-first news brief and a separate APAN 5910 project for controlled company-news ranking.
 
-## Windows x64
+## Windows x64: start here
 
-1. [下载最新版 ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip)，完整解压。
-2. 双击解压目录里的 `Start_PortfolioLens.cmd`。保留启动窗口；默认浏览器会打开 [本机简报](http://127.0.0.1:8000/)。
-3. 点 **AIoT / 海康** 聚焦机器视觉、安防和智慧园区。页面会记住主题，以北京时间展示来源和更新状态。首次安装及新闻刷新需要联网；没有重要新事件时允许留空。默认使用轻量规则，不下载模型；BGE 保留作对照。
+1. [Download the ZIP](https://github.com/Hongqiuzi/PortfolioLens/archive/refs/heads/main.zip) and extract it completely.
+2. Double-click `Start_PortfolioLens.cmd` and leave its window open. It opens the app at [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+3. The English brief loads automatically. Choose **AI chips**, **Cloud & software**, **Cybersecurity**, **EV & mobility**, or the broader **AI & technology** brief. Enter a company such as **NVIDIA** or a different sector to follow it instead. Your selection is saved in this browser. Switch to **中文** for the separate China AI and AIoT/Hikvision edition.
 
-首次安装较慢，先看启动窗口是否仍在下载。想体验 BGE 时，在项目目录的命令提示符运行 `Start_PortfolioLens.cmd --with-bge`。如果安装模型依赖失败，启动器会尝试用基础依赖进入规则模式。[Windows 冷启动与排查](docs/windows.md)
+Internet access is needed for first setup and a live news refresh. The base English brief needs no model download. See [Windows startup and troubleshooting](docs/windows.md). `Start_PortfolioLens.cmd --with-bge` enables the optional Chinese BGE comparison; it does not change English live ranking.
 
 ## Local development / macOS and Linux
 
 ```bash
 uv run --locked python -m scripts.app --open-browser
-# Optional BGE comparison (downloads the model the first time):
+# Optional Chinese BGE comparison (downloads the model the first time):
 uv run --locked --extra experiment python -m scripts.app --with-bge --open-browser
 ```
 
@@ -23,8 +23,8 @@ The app binds to loopback only. Each fresh query is sent to the relevant public 
 ## Reading the brief
 
 - Focus on the highest-priority recent events and risk/constraint signals; the background section is for context rather than another daily reading queue.
-- Open the evidence link for the actual disclosure or article. A sector signal is not automatically direct evidence about Hikvision. Dates for proposals, approvals, and realized outcomes refer to different milestones.
-- The Chinese BGE model compares titles to a fixed set of event descriptions, not to your portfolio or a private investment thesis. A headline can suggest an issue to check; it cannot verify the underlying story or its financial impact by itself.
+- Open the source for the actual reporting or disclosure. A sector signal is not automatically direct evidence about a company. Proposals, approvals, and completed outcomes are different milestones.
+- The live English brief screens English-language news with local title rules. This live edition has not been evaluated on a labeled feed. The optional Chinese BGE model compares titles to a fixed set of event descriptions, not to your portfolio or a private investment thesis. A headline can suggest an issue to check; it cannot verify the underlying story or its financial impact by itself.
 - A previously saved brief is explicitly dated if current news sources cannot refresh. No meaningful new event, no source response, and no model are different conditions. The per-topic snapshot and recent event history stay on this computer under the ignored `.runtime/briefs/` folder. Use `--no-history` if you do not want to keep them.
 
 ## Run the controlled ranking demo
@@ -62,7 +62,7 @@ See [verification notes](docs/verification.md) for what was run and what remains
 
 ## APAN 5910 report companion
 
-See the [report and rubric guide](docs/course-study-guide.md) for what to report and where the student’s own reflection belongs. English model training and Chinese product validation are separate evidence tracks.
+See the [report and rubric guide](docs/course-study-guide.md) for what to report and where the student’s own reflection belongs. The English live brief is a product demo; English MiniLM training supplies the controlled course experiment. The Chinese ranking pilot is a separate, exploratory comparison.
 
 ## Controlled English comparison
 

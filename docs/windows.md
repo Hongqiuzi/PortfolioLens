@@ -2,7 +2,7 @@
 
 1. Download and fully extract the project ZIP to a writable folder. Double-click **Start_PortfolioLens.cmd** in the folder that contains **pyproject.toml** and **uv.lock**. Keep the console open.
 2. Wait for **PortfolioLens running at http://127.0.0.1:8000/**. If your browser does not open automatically, enter that address on the same computer. The English experiment UI is at **http://127.0.0.1:8000/review**.
-3. Select a watch topic and look at the source and ranker status. **Double-click starts in rules mode** without installing PyTorch or downloading BGE weights. First-time setup still needs the locked base packages, and news updates need reachable feeds.
+3. Choose an English sector such as **AI chips**, enter a company such as **NVIDIA**, or switch to **中文** for the China watch topics and look at the source and ranker status. **Double-click starts in rules mode** without installing PyTorch or downloading BGE weights. First-time setup still needs the locked base packages, and news updates need reachable feeds.
 
 ## Try the optional BGE model
 
@@ -30,7 +30,7 @@ Open **http://127.0.0.1:8001/** if needed. To use the model instead, add **--ext
 ## Native smoke checklist
 
 - Use a freshly extracted ZIP on Windows x64, ideally in a path containing spaces; do not carry over an existing project **.venv**. Check the console and the localhost URL before claiming setup succeeded.
-- On normal start, open **全部 AI** and **AIoT / 海康** and confirm the UI labels rules mode without installing the optional model packages. If source access fails, check that the error or stale snapshot is not presented as new.
+- On normal start, open **AI chips**, then switch to **中文** and open **AIoT / 海康** and confirm the UI labels rules mode without installing the optional model packages. If source access fails, check that the error or stale snapshot is not presented as new.
 - Stop the server and repeat with **--with-bge** if you want to test the optional path. Check whether the page reports BGE ranking or clearly labels fallback; source access and model availability are separate from server startup.
 - With a previous instance occupying port 8000, check that the new launcher reports startup failure rather than trying to launch a second server. Close only the instance you started.
 - Record the commit, Windows version, cold setup time, ranker mode, and any failing downloads. Linux HTTP tests and static launcher checks are not a Windows acceptance result.
