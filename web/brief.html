@@ -1,46 +1,57 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <title>PortfolioLens · 中国 AI 市场简报</title>
+  <title>PortfolioLens · AI &amp; Technology Market Brief</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/brief.css">
   <script src="/brief.js" defer></script>
 </head>
 <body>
   <header>
-    <div class="frame brand">Portfolio<span>Lens</span> <a class="nav-link" href="/review">模型实验</a></div>
+    <div class="frame brand brief-brand">
+      <span class="brand-name">Portfolio<span>Lens</span></span>
+      <nav id="brief-nav" aria-label="Brief navigation">
+        <a class="nav-link" id="review-link" href="/review">Model experiment</a>
+        <div id="language-switch" role="group" aria-label="Language and coverage">
+          <button type="button" class="language-choice" data-lang="en" lang="en" aria-pressed="true">English</button>
+          <button type="button" class="language-choice" data-lang="zh" lang="zh-CN" aria-pressed="false">中文</button>
+        </div>
+      </nav>
+    </div>
   </header>
   <main class="frame brief">
     <div class="intro">
-      <h1>中国 AI 市场简报</h1>
-      <p>先看可能改变业务判断的事件，再追溯证据。</p>
+      <h1 id="brief-heading">AI &amp; Technology Market Brief</h1>
+      <p id="brief-intro">Follow market news for US-listed companies and tech sectors. Start with the facts worth checking.</p>
     </div>
     <form class="panel watch" id="watch-form">
       <div>
-        <label for="topic">关注板块或公司</label>
-        <input id="topic" name="topic" maxlength="80" required placeholder="例如 AIoT、海康威视、机器视觉" value="中国 AI">
+        <label for="topic" id="topic-label">Watch a sector, company, or ticker</label>
+        <input id="topic" name="topic" maxlength="80" required placeholder="e.g. AI chips, NVDA, Tesla" value="AI &amp; technology">
       </div>
-      <button class="primary" id="refresh" type="submit">刷新简报</button>
+      <button class="primary" id="refresh" type="submit">Refresh brief</button>
     </form>
-    <div class="watch-presets" role="group" aria-label="快速切换观察范围">
-      <button type="button" class="secondary" data-topic="中国 AI" aria-pressed="false">全部 AI</button>
-      <button type="button" class="secondary" data-topic="AIoT" aria-pressed="false">AIoT / 海康</button>
+    <div class="watch-presets" id="watch-presets" role="group" aria-label="Sector shortcuts"></div>
+    <div class="saved-watches">
+      <button type="button" class="secondary" id="save-watch">Save watch</button>
+      <div class="saved-list" id="saved-list" role="group" aria-label="Saved watches" hidden></div>
+      <p class="muted watch-save-status" role="status" id="watch-save-status"></p>
     </div>
-    <section class="brief-summary" aria-label="简报状态">
-      <h2 id="watch-title">中国 AI / AIoT</h2>
+    <section class="brief-summary" id="brief-summary" aria-label="Brief status">
+      <h2 id="watch-title">AI &amp; technology</h2>
       <p class="feed-status" id="feed-status" role="status" aria-atomic="true"></p>
       <p class="muted" id="feed-meta" hidden></p>
-      <ul id="channels" class="channels" aria-label="观察范围" hidden></ul>
+      <ul id="channels" class="channels" aria-label="Coverage" hidden></ul>
       <details id="feed-details" class="feed-details" hidden>
-        <summary>查看数据来源与排序</summary>
+        <summary id="feed-details-label">View sources and ranking</summary>
         <div id="feed-details-body"></div>
       </details>
     </section>
-    <section class="stories" id="stories" aria-label="新闻和影响说明"></section>
-    <p class="muted brief-note">标题线索用于决定先查什么，不等于已证实的公司影响。这里的风险与约束不是对个人投资观点的反证。</p>
+    <section class="stories" id="stories" aria-label="Selected market events"></section>
+    <p class="muted brief-note" id="brief-note">Headlines are leads to verify, not proof of company impact or investment advice.</p>
   </main>
 </body>
 </html>
