@@ -1,34 +1,81 @@
 @echo off
-setlocal
+setlocal EnableExtensions DisableDelayedExpansion
+set "ERRORLEVEL="
 pushd "%~dp0"
-if errorlevel 1 exit /b 1
-
-if not exist "pyproject.toml" (
-  echo Extract the ZIP first and open this file from the extracted folder.
-  goto :fail
+if not "%ERRORLEVEL%"=="0" (
+  echo Could not open the extracted project folder. Move it to a writable folder and try again.
+  pause
+  exit /b 1
 )
+
+if not exist "pyproject.toml" goto :incomplete
+if not exist "uv.lock" goto :incomplete
 
 set "PC_ARCH=%PROCESSOR_ARCHITECTURE%"
 if defined PROCESSOR_ARCHITEW6432 set "PC_ARCH=%PROCESSOR_ARCHITEW6432%"
-if /i not "%PC_ARCH%"=="AMD64" (
-  echo This launcher is for x64 Windows. See the README for manual setup.
-  goto :fail
-)
+if /i not "%PC_ARCH%"=="AMD64" goto :architecture
 
-if not exist ".runtime\uv.exe" call :get_uv
-if errorlevel 1 goto :fail
+set "PL_RULES_FLAG="
+if "%~1"=="" goto :bootstrap
+if /i not "%~1"=="--rules-only" goto :usage
+if not "%~2"=="" goto :usage
+set "PL_RULES_FLAG=--rules-only"
 
-echo Starting PortfolioLens at 127.0.0.1:8000.
-echo The first launch can take a few minutes to install Python, packages, and model weights.
-echo Keep this window open while using the brief.
+:bootstrap
+if exist ".runtime\uv.exe" goto :setup
+call :get_uv
+if not "%ERRORLEVEL%"=="0" goto :uv_failed
+if not exist ".runtime\uv.exe" goto :uv_failed
 
-".runtime\uv.exe" run --locked --python 3.12 --extra experiment python -m scripts.app --open-browser
-if errorlevel 1 goto :fail
+:setup
+if defined PL_RULES_FLAG goto :sync_base
+echo Preparing the locked Python 3.12 model environment. The first setup can take a few minutes.
+".runtime\uv.exe" sync --locked --inexact --python 3.12 --extra experiment
+if "%ERRORLEVEL%"=="0" goto :launch
+echo.
+echo Model packages could not be installed. Trying the smaller rules-only setup.
+
+:sync_base
+set "PL_RULES_FLAG=--rules-only"
+".runtime\uv.exe" sync --locked --inexact --python 3.12
+if not "%ERRORLEVEL%"=="0" goto :deps_failed
+echo Starting without the Chinese BGE model. Reopen normally to retry model setup.
+
+:launch
+echo Starting PortfolioLens at http://127.0.0.1:8000/.
+echo Keep this window open while using the brief. Press Ctrl+C to stop.
+".runtime\uv.exe" run --no-sync --python 3.12 python -m scripts.app --open-browser %PL_RULES_FLAG%
+if not "%ERRORLEVEL%"=="0" goto :app_failed
 popd
 exit /b 0
 
+:incomplete
+echo Extract the entire ZIP first. This launcher needs pyproject.toml and uv.lock in the same folder.
+goto :fail
+
+:architecture
+echo This launcher is for x64 Windows. See the README for manual setup.
+goto :fail
+
+:usage
+echo Usage: Start_PortfolioLens.cmd [--rules-only]
+goto :fail
+
+:uv_failed
+echo Could not install pinned uv. Check access to files.pythonhosted.org and write permission to this folder.
+echo If the checksum check failed, try again from a fresh project ZIP. Do not bypass the check.
+goto :fail
+
+:deps_failed
+echo The base Python environment could not be prepared. See the uv error above.
+echo Check internet access to Python and PyPI downloads, free disk space, and folder write permissions.
+goto :fail
+
+:app_failed
+echo PortfolioLens stopped with a server error. See the message above.
+echo If port 8000 is in use, close the other instance or see docs\windows.md to use another port.
+
 :fail
-echo PortfolioLens could not start. Review the message above or see the README.
 pause
 popd
 exit /b 1

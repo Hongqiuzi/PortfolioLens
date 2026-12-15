@@ -31,5 +31,32 @@ class StarterTests(unittest.TestCase):
             self.assertEqual(result['unique_urls'], 1)
             self.assertEqual(result['entity_types'], {'Explicit':1,'Implicit':1})
 
+
+class LauncherStaticTests(unittest.TestCase):
+    """Guard the command graph without implying Windows execution coverage."""
+
+    def test_windows_launcher_syncs_then_starts_the_server_once(self):
+        raw = (Path(__file__).resolve().parents[1] / 'Start_PortfolioLens.cmd').read_bytes()
+        self.assertNotIn(b'\n', raw.replace(b'\r\n', b''))
+        script = raw.decode('ascii').replace('\r\n', '\n')
+        setup, remainder = script.split('\n:setup\n', 1)
+        model_setup, remainder = remainder.split('\n:sync_base\n', 1)
+        base_setup, remainder = remainder.split('\n:launch\n', 1)
+        app, messages = remainder.split('\n:incomplete\n', 1)
+
+        self.assertIn('if /i not "%~1"=="--rules-only" goto :usage', setup)
+        self.assertIn('if defined PL_RULES_FLAG goto :sync_base', model_setup)
+        self.assertIn('sync --locked --inexact --python 3.12 --extra experiment', model_setup)
+        self.assertIn('if "%ERRORLEVEL%"=="0" goto :launch', model_setup)
+        self.assertIn('set "PL_RULES_FLAG=--rules-only"', base_setup)
+        self.assertIn('sync --locked --inexact --python 3.12\n', base_setup)
+        self.assertIn('if not "%ERRORLEVEL%"=="0" goto :deps_failed', base_setup)
+        self.assertIn('run --no-sync --python 3.12 python -m scripts.app --open-browser %PL_RULES_FLAG%', app)
+        self.assertIn('if not "%ERRORLEVEL%"=="0" goto :app_failed', app)
+        self.assertEqual(script.count('python -m scripts.app'), 1)
+        self.assertIn('uv-0.13.13-py3-none-win_amd64.whl', messages)
+        self.assertRegex(messages, r'Get-FileHash[^\n]+[0-9a-f]{64}')
+
+
 if __name__ == '__main__':
     unittest.main()
