@@ -1,8 +1,8 @@
 # APAN 5910 report revision guide
 
-Use this companion to revise the existing four-page report. It records checked evidence and suggested wording, not a finished submission. Canvas submission status and the version uploaded, if any, are unverified. This guide does not record a submission. A fresh locked Linux CPU run reproduced the published split, training log, and all sentence- and article-level ranking metrics; the Windows run is a separate check.
+Use this companion to revise the existing four-page report. It records checked evidence and suggested wording, not a finished submission. Canvas submission status and the version uploaded, if any, are unverified. This guide does not record a submission. A prior fresh locked Linux CPU run reproduced the published split, training log, and all sentence- and article-level ranking metrics; see the [verification notes](verification.md). The Windows launch is a separate check.
 
-**Recommended framing:** PortfolioLens asks whether semantic ranking can make a small company-news reading queue more useful. The English experiment compares models under controlled labels and a five-item budget. The separate Windows-local China AI brief demonstrates the daily workflow for AI, AIoT and Hikvision. Its BGE ranker and its evidence about business assumptions need their own evaluation.
+**Recommended framing:** PortfolioLens asks whether semantic ranking can make a small company-news reading queue more useful. The controlled English FinER-ABSA experiment evaluates three models under a five-item budget. The English-first local Market Brief shows how a reader can select a sector or company and automatically get a short list from public feeds. It uses rules, not the trained MiniLM model. The optional China AI/AIoT view has its own retrospective pilot; those results do not apply to the English brief.
 
 ## What the assignment needs
 
@@ -15,7 +15,7 @@ The project uses Python and PyTorch, keeps a real Git history, and provides a ru
 | Novelty of problem or data | 10 | A fixed reading budget, indirect company references, and deduplication from excerpts to what a reader opens |
 | Deep learning methods | 10 | MiniLM bi-encoder, partial PyTorch fine-tuning, deliberate negatives and a validation rule |
 | Prior work | 10 | How FinER-ABSA and Sentence-BERT motivate the task and architecture, and how this project differs |
-| Clarity | 10 | One question, two explicitly separate evidence tracks, and claims scoped to the labels |
+| Clarity | 10 | One question, a clear separation between the live workflow and the controlled evaluations, and claims scoped to the labels |
 | Visualization | 4 | A readable benchmark graphic and a compact source-article comparison |
 | Coding agents | 10 | Evidence from Git and the student's own reflection on a specific useful step and a failure or assumption they checked |
 | Model evaluation | 10 | Lexical and pretrained baselines, group split, two test pools, ranking metrics, and failure analysis |
@@ -55,20 +55,42 @@ Lead with the article-level numbers when discussing what a reader would open. Us
 
 ### 4. Product, limitations, and the student's own reflection
 
-Update the previous draft's description of the local web interface. It previously described only the pasted/CSV English workflow; that remains the experiment at `/review`. The default `/` page now fetches the China AI/AIoT brief on open or refresh, with source-linked triage and a clearly labeled fallback. Explain which parts are evidence-based, which are model or rule estimates, and which must be checked by opening the source. You can illustrate a customer-side or disclosure-side signal and what follow-up evidence would change the interpretation.
+Describe the default `/` English Market Brief as a local product demonstration. It fetches from public news feeds on open or refresh and accepts a preset, sector, company, or ticker without a CSV upload. For the classroom, start with **AI chips** and try **NVDA** as a narrower watch. The rule-based list proposes a few items to read and a question to check next. Cite the underlying link for what the source establishes; the rank and follow-up prompts do not verify the story or establish investment impact.
 
-**Chinese product pilot (separate from English results).** On [34 curated events across three dates](china_eval.md), the headline screen kept 4 of 15 important events and 1 of 3 thesis challenges. Whole-pool nDCG@5 was .400 for chronology, .460 for fixed rules and .406 after adding BGE. Fewer than five events survived on every date, so all rankers had the same Precision@5 (.267); this did not test selection among more than five surviving contenders. The default stays in rules mode. These numbers are a retrospective source-checked replay with one agent-led set of labels, not a live retrieval benchmark or a market-return finding. Show one excluded important event as a next-experiment example, not a performance promise.
+Separate the three kinds of evidence:
+
+| What you show | What it supports |
+| --- | --- |
+| English Market Brief at `/` | A rules-based workflow for browsing current sources, switching topics, and seeing whether the refresh succeeded. There are no new labeled accuracy, recall, or market-impact results for this live English feature. |
+| Controlled English experiment at `/review` and [archived benchmark](results.md) | The FinER-ABSA model comparisons in Sections 2–3. The experiment page still permits pasted or synthetic sample excerpts; those demo items do not produce the published benchmark. |
+| Optional China AI / AIoT view and [dated pilot](china_eval.md) | An exploratory replay separate from English results and live coverage. On 34 curated events across three dates, the headline screen retained 4 of 15 important events and 1 of 3 thesis challenges. Whole-pool nDCG@5 was .400 for chronology, .460 for fixed rules and .406 with BGE. Fewer than five items survived per date, so all rankers had the same P@5 (.267). These figures come from one agent-led labeling pass and do not transfer to U.S. or other English feeds. |
+
+For a U.S. classroom, lead with AI chips and NVIDIA; keep the China/AIoT view and Hikvision as optional examples. Neither the product nor the benchmarks measure stock-return prediction or validate investment recommendations.
 
 **Author reflection: write this yourself.** The assignment asks for your actual experience; the [development log](development-log.md) can help you recall it. Use two to four sentences if that fits, and choose one or two prompts:
 
 - What changed when you tested the pasted-news workflow that made you prefer “open the page and read”?
 - Which agent suggestion did you accept, reject, or independently verify? What did you do to check it?
 - Did looking at the repeated Nvidia excerpts or the GM boundary case change how you interpreted the top-five results? Explain what you noticed, if you checked it yourself.
-- Pick one Chinese headline and separate what the source established from what remained a hypothesis. Would you keep it in a five-item reading queue? Why?
+- Pick one headline from your preferred brief. What did its source actually establish? What further evidence would make it worth keeping in a five-item reading queue?
+
+## Optional 60-second classroom walkthrough
+
+This is a quick project explanation for the class discussion, not an added presentation requirement. Before class, open the app from the [local setup](../README.md) and stage the [benchmark graphic](benchmark.svg) in a second tab. Confirm the status on the actual computer and network you will use. The main flow does not require loading or training a model.
+
+| Time | Show | Say in your own words |
+| --- | --- | --- |
+| 0–10 sec | Open the English home page. | “PortfolioLens gives me a small reading queue instead of a long news feed.” |
+| 10–25 sec | Choose **AI chips** and show how to narrow the watch to **NVDA**. If the network is slow, use the watch you opened before class. | “I can go from a sector to a company without collecting and uploading headlines.” |
+| 25–40 sec | Point to one item’s source and date, and show the verification or follow-up prompt. Point to whether the list is current or still using saved data. | “This tells me what to check and where. It does not predict a price move.” |
+| 40–55 sec | Open **Model experiment** or switch to the prepared benchmark graphic. | “These results come from a separate labeled English dataset. Pretrained and fine-tuned MiniLM outperformed the lexical baseline on these pools; extra fine-tuning did not help consistently.” |
+| 55–60 sec | End on the live brief or the benchmark note. | “The live list uses rules. We have not measured its live ranking accuracy yet.” |
+
+If there is no qualifying item, or current feeds cannot refresh, point to the actual empty, partial, or dated saved state. Do not present a saved story or synthetic sample as live news. The archived benchmark can carry the research explanation if live feeds are unavailable.
 
 ## Before finalizing
 
 - [ ] Verify whether the latest available draft is the one to revise and whether the final project was already submitted. The earlier author-review copy retained a reflection prompt. Replace any such prompt with the student's own text before exporting a submission version.
 - [ ] Check the actual [locked reproduction steps](../README.md#reproduce-the-experiment) from a fresh checkout and record the Git commit and commands that worked. The fine-tuned checkpoint is generated, not bundled. Repeat the path a reviewer will follow: data download, dataset check, training, chart, test suite, then the local page and model demos. Describe network requirements and any mode that did not run.
-- [ ] Verify the intended Windows launch separately with [the Windows setup](../README.md#windows-x64). A cloud-hosted run cannot establish that the user's local Internet connection or package install will work. Keep the documented offline or saved-data behavior distinct from live coverage.
+- [ ] Verify the intended Windows launch separately with [the Windows setup](../README.md#windows-x64). A cloud-hosted run cannot establish that the user's local Internet connection or package install will work. Keep offline or saved-data behavior distinct from live coverage. Confirm an English preset and a ticker query before demoing.
 - [ ] In the exported report, check all four pages, the chart's readability, and the public GitHub and data links. Include the pinned sample and model links, and cite Chinese sources if they support actual results. Keep private notes, account details, and raw full articles out of Git.
