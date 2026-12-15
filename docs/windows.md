@@ -12,7 +12,7 @@ Open **Command Prompt** in the extracted folder, close any existing PortfolioLen
 Start_PortfolioLens.cmd --with-bge
 ```
 
-The launcher verifies its pinned uv download and syncs from **uv.lock**. The opt-in installs the experiment packages; the first BGE brief may also download model weights. If optional package sync fails, the launcher tries the locked base packages instead. If BGE cannot load after startup, the app labels its rules fallback. A server startup error itself never triggers a second launch.
+The launcher verifies its pinned uv download and syncs from **uv.lock**. The opt-in installs the experiment packages; the first use after switching to **中文** may also download BGE weights. The live English brief still uses rules. If optional package sync fails, the launcher tries the locked base packages instead. If BGE cannot load after startup, the app labels its rules fallback. A server startup error itself never triggers a second launch.
 
 Close the window or press **Ctrl+C** to stop. Run the same opt-in command again to retry model setup, or double-click to return to rules. **Start_PortfolioLens.cmd --rules-only** is an explicit alias for the default. MiniLM methods on the English review page still need the experiment packages and corresponding weights.
 
@@ -31,6 +31,6 @@ Open **http://127.0.0.1:8001/** if needed. To use the model instead, add **--ext
 
 - Use a freshly extracted ZIP on Windows x64, ideally in a path containing spaces; do not carry over an existing project **.venv**. Check the console and the localhost URL before claiming setup succeeded.
 - On normal start, open **AI chips**, then switch to **中文** and open **AIoT / 海康** and confirm the UI labels rules mode without installing the optional model packages. If source access fails, check that the error or stale snapshot is not presented as new.
-- Stop the server and repeat with **--with-bge** if you want to test the optional path. Check whether the page reports BGE ranking or clearly labels fallback; source access and model availability are separate from server startup.
+- Stop the server and repeat with **--with-bge** if you want to test the optional path. Switch to **中文** and check whether the page reports BGE ranking or clearly labels fallback; source access and model availability are separate from server startup.
 - With a previous instance occupying port 8000, check that the new launcher reports startup failure rather than trying to launch a second server. Close only the instance you started.
 - Record the commit, Windows version, cold setup time, ranker mode, and any failing downloads. Linux HTTP tests and static launcher checks are not a Windows acceptance result.

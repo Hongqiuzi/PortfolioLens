@@ -81,6 +81,7 @@ NOISE = re.compile(
     r'\b(?:how to|what is|buyers? guide|shopping guide|price target|stock picks?|stocks to buy|'
     r'market size report|best (?:stocks|deals|tools|apps|laptops|gadgets)|stock market today|live blog|'
     r'earnings preview|earnings date|earnings calendar|sponsored|press roundup|opinion|giveaway|'
+    r'(?:stock|share) price (?:forecast|prediction|outlook)|'
     r'morning call sheet|weekly recap|market wrap|stock (?:rises|falls|jumps|dips|pops|surges|slides|sinks|'
     r'plunges|rallies))\b|\breview:', re.I,
 )
@@ -89,7 +90,7 @@ COMMENTARY = re.compile(
     r'(?:cut|lower|trim|reduce|reset|raise|slash|cancel|delay|halt)\b|'
     r'\banalysts? (?:eye|weigh|debate|predict|expect|urge|suggest|speculate)\b|'
     r"\bwhat(?:'s| is) priced in\b|\btrad(?:es|ing) at .{0,70}\b(?:earnings|revenue|sales|ebitda)\b|"
-    r'\b\d+(?:\.\d+)?\s*(?:x|times)\s+(?:[\w’\'-]+ ){0,5}(?:earnings|sales|revenue|ebitda)\b', re.I,
+    r'\b\d+(?:\.\d+)?\s*(?:x|times)\s+(?:[\w’\'“”-]+ ){0,5}(?:earnings|sales|revenue|ebitda)\b', re.I,
 )
 # The product covers the cybersecurity industry as a business, not incidents or techniques.
 TECHNICAL_CYBER = re.compile(

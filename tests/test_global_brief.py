@@ -151,6 +151,8 @@ class GlobalBriefTests(unittest.TestCase):
             headline('TSMC needs to lower guidance to win over investors'),
             headline('AMD trades at “less than 12 times next year’s” earnings. What’s priced in?'),
             headline('Broadcom at 20x earnings remains the best stock to buy'),
+            headline('Nvidia is at 10 times next year’s” earnings'),
+            headline('Nvidia stock price forecast: can buyers reclaim $125 before earnings?'),
             headline('Nvidia cuts revenue guidance, citing weaker demand for AI chips'),
         )
         self.assertEqual([item['title'] for item in brief['items']],
