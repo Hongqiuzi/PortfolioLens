@@ -1,6 +1,7 @@
 """Verify the published ZIP on x64 Windows. No administrator access required.
 
-Run from a normal terminal with Python 3.10+ and Chrome or Edge installed.
+Run: python scripts/windows_smoke.py FULL_COMMIT_SHA
+Use Python 3.10+ and Chrome or Edge. In CI the job supplies its exact commit.
 The launcher downloads its own uv, Python and packages inside a temporary
 workspace. BROWSER records the launch URL; headless Chrome/Edge renders it.
 The second process simulates a feed outage, not a system-wide network change.
@@ -21,7 +22,7 @@ from urllib.error import HTTPError
 from urllib.request import urlopen
 from zipfile import ZipFile
 
-RELEASE = '5cd3483a93fdece96102c83f54b767d3f5afc9a2'
+RELEASE = sys.argv[1] if len(sys.argv) == 2 else ''
 HOME = 'http://127.0.0.1:8000/'
 
 
@@ -151,6 +152,7 @@ if __name__ == '__main__':
         staging.write_text(sys.argv[2], encoding='ascii')
         staging.replace(target)
     else:
+        require(re.fullmatch('[0-9a-f]{40}', RELEASE), 'Pass the full trusted PortfolioLens commit SHA')
         require(sys.platform == 'win32' and platform.machine().upper() == 'AMD64', 'Requires x64 Windows')
         with tempfile.TemporaryDirectory(prefix='PL 测试 ', ignore_cleanup_errors=True) as folder:
             check(Path(folder))

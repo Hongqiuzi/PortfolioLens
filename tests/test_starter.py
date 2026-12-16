@@ -59,7 +59,18 @@ class LauncherStaticTests(unittest.TestCase):
         self.assertIn('if not "%ERRORLEVEL%"=="0" goto :app_failed', app)
         self.assertEqual(script.count('python -m scripts.app'), 1)
         self.assertIn('uv-0.13.13-py3-none-win_amd64.whl', messages)
-        self.assertRegex(messages, r'Get-FileHash[^\n]+[0-9a-f]{64}')
+        self.assertNotIn('Get-FileHash', messages)
+        self.assertNotIn('Expand-Archive', messages)
+        steps = [
+            '[Security.Cryptography.SHA256]::Create()',
+            '$sha.ComputeHash($stream)',
+            "if ($digest -ne '1ea07f3b99c765389a9373b132d221da89fe592571a10c561a7f0571c5a2292f')",
+            "throw 'uv download checksum mismatch'",
+            '[IO.Compression.ZipFile]::ExtractToDirectory($zip,$expanded)',
+            'Copy-Item -LiteralPath',
+        ]
+        positions = [messages.index(step) for step in steps]
+        self.assertEqual(positions, sorted(positions))
 
 
 if __name__ == '__main__':

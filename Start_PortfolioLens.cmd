@@ -84,13 +84,16 @@ exit /b 1
 :get_uv
 echo Downloading the pinned Astral uv executable from PyPI...
 powershell.exe -NoLogo -NoProfile -NonInteractive -Command ^
-  "$ErrorActionPreference='Stop';" ^
+  "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue';" ^
   "$temp=Join-Path ([IO.Path]::GetTempPath()) ('portfoliolens-'+[guid]::NewGuid());" ^
   "try { New-Item -ItemType Directory -Path $temp | Out-Null;" ^
   "$zip=Join-Path $temp 'uv.zip';" ^
   "Invoke-WebRequest -UseBasicParsing -Uri 'https://files.pythonhosted.org/packages/59/e9/646732e4df8bf1bae092fc6ec6ba7342e761765e21be7abc9407d55d7212/uv-0.13.13-py3-none-win_amd64.whl' -OutFile $zip;" ^
-  "if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne '1ea07f3b99c765389a9373b132d221da89fe592571a10c561a7f0571c5a2292f') { throw 'uv download checksum mismatch' };" ^
-  "$expanded=Join-Path $temp 'unpacked'; Expand-Archive -LiteralPath $zip -DestinationPath $expanded;" ^
+  "$sha=[Security.Cryptography.SHA256]::Create(); $stream=[IO.File]::OpenRead($zip);" ^
+  "try { $digest=[BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') } finally { $stream.Dispose(); $sha.Dispose() };" ^
+  "if ($digest -ne '1ea07f3b99c765389a9373b132d221da89fe592571a10c561a7f0571c5a2292f') { throw 'uv download checksum mismatch' };" ^
+  "[void][Reflection.Assembly]::Load('System.IO.Compression.FileSystem, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089');" ^
+  "$expanded=Join-Path $temp 'unpacked'; [IO.Compression.ZipFile]::ExtractToDirectory($zip,$expanded);" ^
   "New-Item -ItemType Directory -Path '.runtime' -Force | Out-Null;" ^
   "Copy-Item -LiteralPath (Join-Path $expanded 'uv-0.13.13.data\scripts\uv.exe') -Destination '.runtime\uv.exe' -Force" ^
   "} finally { if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp -Recurse -Force } }"
