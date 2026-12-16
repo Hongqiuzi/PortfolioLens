@@ -28,3 +28,14 @@ The integrated suite passed 43 unit tests. Chromium loaded the live China AI bri
 From a freshly extracted Git ZIP, the locked base installed without Torch or Transformers. A real Chromium run opened the live English default and the separate model-review page. Live requests returned English results for **AI chips** and **NVDA** and retained the existing Chinese **AIoT/Hikvision** route. A narrow custom watch (Lithium recycling) was accepted but returned no qualifying events during that check; the app displayed an honest empty result. Headline relevance and breadth of live coverage have not been measured.
 
 The browser fixtures checked automatic reload of the selected watch, add/remove saved watches, independent English/Chinese preferences, localized source timestamps, mobile width, and stale/empty/failure states. Forced-feed-failure testing after restarting the process confirmed the two languages' snapshots remained separate and visibly dated. Windows x64 dependency resolution and archive contents were checked; a native double-click on the user's PC was not.
+
+## Native Windows x64 release check (December 16, 2026)
+
+- [First Windows Server 2025 run](https://github.com/Hongqiuzi/PortfolioLens/actions/runs/49735062534): a clean ZIP of `5cd3483` did not launch because Windows PowerShell could not find `Get-FileHash` after downloading the pinned uv wheel.
+- [Passing Windows Server 2025 run](https://github.com/Hongqiuzi/PortfolioLens/actions/runs/49735420363): the revised `4a46142` ZIP retains mandatory SHA-256 verification, using .NET to hash and extract the wheel. The exact unmodified ZIP was extracted into a fresh directory with spaces and Chinese characters. The actual CMD launcher started in rules mode and emitted the English home URL after 19.3 seconds. Headless Chrome rendered five cards on the live default watch. The browser launch URL was captured in CI and handed to Chrome; no manual desktop double-click on the student's computer was exercised.
+- With all source requests made to fail and the application restarted, it showed the same five cards, the original visible cache timestamp, and “Cached snapshot, not live.” A watch without an earlier snapshot returned an unavailable state and no borrowed cards. This was a simulated feed outage after setup, not installation with no connection.
+- Independent Linux check: all 66 tests passed with the new replay/scoring tests and no model packages. No native Windows 10/11 home or campus-network, ARM64, or opt-in BGE compatibility claim is made.
+
+## English curated replay
+
+The [blind English headline audit](english-brief-audit.md) checked 30 supplied headlines (26 events) on three ET days. The title gate retained 3/10 grade-2 events on AI chips and 1/6 on NVDA. The release code and frozen findings can be replayed without network access. Separate live smoke checks still measure availability and rendering only, not live ranking accuracy.

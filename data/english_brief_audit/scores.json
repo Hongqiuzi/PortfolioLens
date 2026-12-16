@@ -1,0 +1,1766 @@
+{
+  "baseline": "5cd3483a93fdece96102c83f54b767d3f5afc9a2",
+  "has_date_only": false,
+  "topics": {
+    "AI chips": {
+      "by_day": {
+        "2026-12-10": {
+          "reference": {
+            "important": 3,
+            "indirect_important": 1,
+            "unnamed_important": 1,
+            "ideal_dcg": 7.210318626022307,
+            "fixed_slots": 5,
+            "max_hits": 3
+          },
+          "events": {
+            "taiwan_review": {
+              "grade": 2,
+              "rows": [
+                "20c2317a22af",
+                "e8fc07f57a4e"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "foundry_nov": {
+              "grade": 2,
+              "rows": [
+                "41ed45c0ffea"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "three_sites": {
+              "grade": 1,
+              "rows": [
+                "4e47393088e1"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "market_wrap": {
+              "grade": 0,
+              "rows": [
+                "52a1d616c914"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "simready_assets": {
+              "grade": 0,
+              "rows": [
+                "59caacceff3d"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "regional_ownership": {
+              "grade": 2,
+              "rows": [
+                "78c733123b65",
+                "b9382a098cc3"
+              ],
+              "nvda_link": "direct",
+              "named": true,
+              "first_absent_at": "screened"
+            },
+            "b70_review": {
+              "grade": 1,
+              "rows": [
+                "a92550732fa0"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "texas_energy": {
+              "grade": 1,
+              "rows": [
+                "ec2a13f3b88d"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 8,
+              "hits": 3,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 1.0,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "screened": {
+              "rows": 2,
+              "events": 2,
+              "hits": 2,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "deduped": {
+              "rows": 2,
+              "events": 2,
+              "hits": 2,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 5,
+              "hits": 2,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "20c2317a22af",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "ec2a13f3b88d",
+                  "event_id": "texas_energy",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "a92550732fa0",
+                  "event_id": "b70_review",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "b9382a098cc3",
+                  "event_id": "regional_ownership",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 5,
+                  "id": "4e47393088e1",
+                  "event_id": "three_sites",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.4,
+              "dcg": 5.809812235026179,
+              "ndcg_at_5": 0.8057635919248217
+            },
+            "screened_chronological": {
+              "rows": 2,
+              "events": 2,
+              "hits": 2,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "41ed45c0ffea",
+                  "event_id": "foundry_nov",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.4,
+              "dcg": 4.892789260714372,
+              "ndcg_at_5": 0.6785815599127776
+            },
+            "deduped_chronological": {
+              "rows": 2,
+              "events": 2,
+              "hits": 2,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "41ed45c0ffea",
+                  "event_id": "foundry_nov",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.4,
+              "dcg": 4.892789260714372,
+              "ndcg_at_5": 0.6785815599127776
+            },
+            "shown": {
+              "rows": 2,
+              "events": 2,
+              "hits": 2,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.6666666666666666,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "41ed45c0ffea",
+                  "event_id": "foundry_nov",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.4,
+              "dcg": 4.892789260714372,
+              "ndcg_at_5": 0.6785815599127776
+            }
+          }
+        },
+        "2026-12-11": {
+          "reference": {
+            "important": 2,
+            "indirect_important": 2,
+            "unnamed_important": 2,
+            "ideal_dcg": 6.210318626022307,
+            "fixed_slots": 5,
+            "max_hits": 2
+          },
+          "events": {
+            "edge_demo": {
+              "grade": 1,
+              "rows": [
+                "30f9ab8b4a15"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "sidney_air": {
+              "grade": 1,
+              "rows": [
+                "3ffb65214ab8"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "robot_network": {
+              "grade": 0,
+              "rows": [
+                "40955111b931"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "ces_guide": {
+              "grade": 0,
+              "rows": [
+                "55e980f3a87d"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "dorothy_lease": {
+              "grade": 2,
+              "rows": [
+                "57c6995caac6",
+                "5beb4603c51d"
+              ],
+              "nvda_link": "indirect",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "budget_dual_gpu": {
+              "grade": 0,
+              "rows": [
+                "66f9a828c2c9"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "probe_reporting": {
+              "grade": 1,
+              "rows": [
+                "9b0100f30f6b"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "crosstalk_bill": {
+              "grade": 2,
+              "rows": [
+                "c01f37085bcb"
+              ],
+              "nvda_link": "indirect",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "record_preservation": {
+              "grade": 1,
+              "rows": [
+                "fe7d5c1738fa"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 9,
+              "hits": 2,
+              "indirect_hits": 2,
+              "unnamed_hits": 2,
+              "recall": 1.0,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "screened": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0
+            },
+            "deduped": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 5,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.5,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.5,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "55e980f3a87d",
+                  "event_id": "ces_guide",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "c01f37085bcb",
+                  "event_id": "crosstalk_bill",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "66f9a828c2c9",
+                  "event_id": "budget_dual_gpu",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 5,
+                  "id": "fe7d5c1738fa",
+                  "event_id": "record_preservation",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 2,
+              "precision_at_5": 0.2,
+              "dcg": 2.8868528072345416,
+              "ndcg_at_5": 0.4648477769140749
+            },
+            "screened_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.16102233399262758
+            },
+            "deduped_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.16102233399262758
+            },
+            "shown": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.16102233399262758
+            }
+          }
+        },
+        "2026-12-14": {
+          "reference": {
+            "important": 5,
+            "indirect_important": 2,
+            "unnamed_important": 4,
+            "ideal_dcg": 8.845377356638176,
+            "fixed_slots": 5,
+            "max_hits": 5
+          },
+          "events": {
+            "ryzen_event": {
+              "grade": 0,
+              "rows": [
+                "25ef100244a7"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "h3c_guarantee": {
+              "grade": 2,
+              "rows": [
+                "3ded336d6015"
+              ],
+              "nvda_link": "direct",
+              "named": true,
+              "first_absent_at": "screened"
+            },
+            "commerce_letter": {
+              "grade": 2,
+              "rows": [
+                "54b460927291"
+              ],
+              "nvda_link": "direct",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "oracle_q2": {
+              "grade": 2,
+              "rows": [
+                "6f747d5520e6",
+                "b5a747e76f34"
+              ],
+              "nvda_link": "indirect",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "secure_chip": {
+              "grade": 0,
+              "rows": [
+                "7848a6ccb30d"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "nscale_options": {
+              "grade": 1,
+              "rows": [
+                "7ca3a02a2d61"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "singapore_mou": {
+              "grade": 1,
+              "rows": [
+                "9216eae8b32f"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "fluxion_compute": {
+              "grade": 2,
+              "rows": [
+                "bcf0179eccc6"
+              ],
+              "nvda_link": "direct",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "odessa_first_revenue": {
+              "grade": 2,
+              "rows": [
+                "c9d689dcb886"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 9,
+              "hits": 5,
+              "indirect_hits": 2,
+              "unnamed_hits": 4,
+              "recall": 1.0,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "screened": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25
+            },
+            "deduped": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 4,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "7848a6ccb30d",
+                  "event_id": "secure_chip",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "7ca3a02a2d61",
+                  "event_id": "nscale_options",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "b5a747e76f34",
+                  "event_id": "oracle_q2",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "6f747d5520e6",
+                  "event_id": "oracle_q2",
+                  "grade": 2,
+                  "repeat": true
+                },
+                {
+                  "rank": 5,
+                  "id": "9216eae8b32f",
+                  "event_id": "singapore_mou",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 1,
+              "grade_zero_slots": 1,
+              "precision_at_5": 0.2,
+              "dcg": 2.5177825608059994,
+              "ndcg_at_5": 0.2846438833857646
+            },
+            "screened_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "c9d689dcb886",
+                  "event_id": "odessa_first_revenue",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.3391602052736162
+            },
+            "deduped_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "c9d689dcb886",
+                  "event_id": "odessa_first_revenue",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.3391602052736162
+            },
+            "shown": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 0.2,
+              "indirect_recall": 0.5,
+              "unnamed_recall": 0.25,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "c9d689dcb886",
+                  "event_id": "odessa_first_revenue",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.3391602052736162
+            }
+          }
+        }
+      },
+      "summary": {
+        "reference": {
+          "important": 10,
+          "indirect_important": 5,
+          "unnamed_important": 7,
+          "ideal_dcg": 22.266014608682788,
+          "fixed_slots": 15,
+          "max_hits": 10,
+          "days": 3,
+          "days_with_important": 3,
+          "days_with_indirect_important": 3,
+          "days_with_unnamed_important": 3,
+          "days_with_ideal_dcg": 3
+        },
+        "micro": {
+          "raw": {
+            "rows": 30,
+            "events": 26,
+            "hits": 10,
+            "indirect_hits": 5,
+            "unnamed_hits": 7,
+            "recall": 1.0,
+            "indirect_recall": 1.0,
+            "unnamed_recall": 1.0
+          },
+          "screened": {
+            "rows": 4,
+            "events": 4,
+            "hits": 3,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "recall": 0.3,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857
+          },
+          "deduped": {
+            "rows": 4,
+            "events": 4,
+            "hits": 3,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "recall": 0.3,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857
+          },
+          "chronological": {
+            "rows": 15,
+            "events": 14,
+            "hits": 4,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "repeated_slots": 1,
+            "grade_zero_slots": 3,
+            "dcg": 11.21444760306672,
+            "recall": 0.4,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857,
+            "precision_at_5": 0.26666666666666666,
+            "pooled_dcg_over_ideal": 0.5036576055552199
+          },
+          "screened_chronological": {
+            "rows": 4,
+            "events": 4,
+            "hits": 3,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 8.892789260714373,
+            "recall": 0.3,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857,
+            "precision_at_5": 0.2,
+            "pooled_dcg_over_ideal": 0.39938845891381786
+          },
+          "deduped_chronological": {
+            "rows": 4,
+            "events": 4,
+            "hits": 3,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 8.892789260714373,
+            "recall": 0.3,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857,
+            "precision_at_5": 0.2,
+            "pooled_dcg_over_ideal": 0.39938845891381786
+          },
+          "shown": {
+            "rows": 4,
+            "events": 4,
+            "hits": 3,
+            "indirect_hits": 2,
+            "unnamed_hits": 2,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 8.892789260714373,
+            "recall": 0.3,
+            "indirect_recall": 0.4,
+            "unnamed_recall": 0.2857142857142857,
+            "precision_at_5": 0.2,
+            "pooled_dcg_over_ideal": 0.39938845891381786
+          }
+        },
+        "macro": {
+          "raw": {
+            "recall": 1.0,
+            "indirect_recall": 1.0,
+            "unnamed_recall": 1.0
+          },
+          "screened": {
+            "recall": 0.28888888888888886,
+            "indirect_recall": 0.5,
+            "unnamed_recall": 0.4166666666666667
+          },
+          "deduped": {
+            "recall": 0.28888888888888886,
+            "indirect_recall": 0.5,
+            "unnamed_recall": 0.4166666666666667
+          },
+          "chronological": {
+            "recall": 0.45555555555555555,
+            "indirect_recall": 0.3333333333333333,
+            "unnamed_recall": 0.25,
+            "precision_at_5": 0.26666666666666666,
+            "ndcg_at_5": 0.5184184174082204
+          },
+          "screened_chronological": {
+            "recall": 0.28888888888888886,
+            "indirect_recall": 0.5,
+            "unnamed_recall": 0.4166666666666667,
+            "precision_at_5": 0.2,
+            "ndcg_at_5": 0.3929213663930071
+          },
+          "deduped_chronological": {
+            "recall": 0.28888888888888886,
+            "indirect_recall": 0.5,
+            "unnamed_recall": 0.4166666666666667,
+            "precision_at_5": 0.2,
+            "ndcg_at_5": 0.3929213663930071
+          },
+          "shown": {
+            "recall": 0.28888888888888886,
+            "indirect_recall": 0.5,
+            "unnamed_recall": 0.4166666666666667,
+            "precision_at_5": 0.2,
+            "ndcg_at_5": 0.3929213663930071
+          }
+        }
+      },
+      "sensitivity": {}
+    },
+    "NVDA": {
+      "by_day": {
+        "2026-12-10": {
+          "reference": {
+            "important": 2,
+            "indirect_important": 0,
+            "unnamed_important": 0,
+            "ideal_dcg": 6.210318626022307,
+            "fixed_slots": 5,
+            "max_hits": 2
+          },
+          "events": {
+            "taiwan_review": {
+              "grade": 2,
+              "rows": [
+                "20c2317a22af",
+                "e8fc07f57a4e"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "foundry_nov": {
+              "grade": 1,
+              "rows": [
+                "41ed45c0ffea"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "three_sites": {
+              "grade": 1,
+              "rows": [
+                "4e47393088e1"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "market_wrap": {
+              "grade": 0,
+              "rows": [
+                "52a1d616c914"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "simready_assets": {
+              "grade": 0,
+              "rows": [
+                "59caacceff3d"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "regional_ownership": {
+              "grade": 2,
+              "rows": [
+                "78c733123b65",
+                "b9382a098cc3"
+              ],
+              "nvda_link": "direct",
+              "named": true,
+              "first_absent_at": "screened"
+            },
+            "b70_review": {
+              "grade": 1,
+              "rows": [
+                "a92550732fa0"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "texas_energy": {
+              "grade": 1,
+              "rows": [
+                "ec2a13f3b88d"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 8,
+              "hits": 2,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 1.0,
+              "indirect_recall": null,
+              "unnamed_recall": null
+            },
+            "screened": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.5,
+              "indirect_recall": null,
+              "unnamed_recall": null
+            },
+            "deduped": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.5,
+              "indirect_recall": null,
+              "unnamed_recall": null
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 5,
+              "hits": 2,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 1.0,
+              "indirect_recall": null,
+              "unnamed_recall": null,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "20c2317a22af",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "ec2a13f3b88d",
+                  "event_id": "texas_energy",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "a92550732fa0",
+                  "event_id": "b70_review",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "b9382a098cc3",
+                  "event_id": "regional_ownership",
+                  "grade": 2,
+                  "repeat": false
+                },
+                {
+                  "rank": 5,
+                  "id": "4e47393088e1",
+                  "event_id": "three_sites",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.4,
+              "dcg": 5.809812235026179,
+              "ndcg_at_5": 0.9355095261428396
+            },
+            "screened_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.5,
+              "indirect_recall": null,
+              "unnamed_recall": null,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.48306700197788277
+            },
+            "deduped_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.5,
+              "indirect_recall": null,
+              "unnamed_recall": null,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.48306700197788277
+            },
+            "shown": {
+              "rows": 1,
+              "events": 1,
+              "hits": 1,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.5,
+              "indirect_recall": null,
+              "unnamed_recall": null,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "e8fc07f57a4e",
+                  "event_id": "taiwan_review",
+                  "grade": 2,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.2,
+              "dcg": 3.0,
+              "ndcg_at_5": 0.48306700197788277
+            }
+          }
+        },
+        "2026-12-11": {
+          "reference": {
+            "important": 1,
+            "indirect_important": 1,
+            "unnamed_important": 1,
+            "ideal_dcg": 4.561606311644851,
+            "fixed_slots": 5,
+            "max_hits": 1
+          },
+          "events": {
+            "edge_demo": {
+              "grade": 0,
+              "rows": [
+                "30f9ab8b4a15"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "sidney_air": {
+              "grade": 0,
+              "rows": [
+                "3ffb65214ab8"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "robot_network": {
+              "grade": 0,
+              "rows": [
+                "40955111b931"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "ces_guide": {
+              "grade": 0,
+              "rows": [
+                "55e980f3a87d"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "dorothy_lease": {
+              "grade": 2,
+              "rows": [
+                "57c6995caac6",
+                "5beb4603c51d"
+              ],
+              "nvda_link": "indirect",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "budget_dual_gpu": {
+              "grade": 0,
+              "rows": [
+                "66f9a828c2c9"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "probe_reporting": {
+              "grade": 1,
+              "rows": [
+                "9b0100f30f6b"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            },
+            "crosstalk_bill": {
+              "grade": 1,
+              "rows": [
+                "c01f37085bcb"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "record_preservation": {
+              "grade": 1,
+              "rows": [
+                "fe7d5c1738fa"
+              ],
+              "nvda_link": "direct",
+              "named": true
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 9,
+              "hits": 1,
+              "indirect_hits": 1,
+              "unnamed_hits": 1,
+              "recall": 1.0,
+              "indirect_recall": 1.0,
+              "unnamed_recall": 1.0
+            },
+            "screened": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0
+            },
+            "deduped": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 5,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "55e980f3a87d",
+                  "event_id": "ces_guide",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "c01f37085bcb",
+                  "event_id": "crosstalk_bill",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "66f9a828c2c9",
+                  "event_id": "budget_dual_gpu",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 5,
+                  "id": "fe7d5c1738fa",
+                  "event_id": "record_preservation",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 2,
+              "precision_at_5": 0.0,
+              "dcg": 1.8868528072345416,
+              "ndcg_at_5": 0.41363780175807613
+            },
+            "screened_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.21922102252603518
+            },
+            "deduped_chronological": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.21922102252603518
+            },
+            "shown": {
+              "rows": 1,
+              "events": 1,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": 0.0,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "9b0100f30f6b",
+                  "event_id": "probe_reporting",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 1.0,
+              "ndcg_at_5": 0.21922102252603518
+            }
+          }
+        },
+        "2026-12-14": {
+          "reference": {
+            "important": 3,
+            "indirect_important": 0,
+            "unnamed_important": 2,
+            "ideal_dcg": 7.210318626022307,
+            "fixed_slots": 5,
+            "max_hits": 3
+          },
+          "events": {
+            "ryzen_event": {
+              "grade": 0,
+              "rows": [
+                "25ef100244a7"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "h3c_guarantee": {
+              "grade": 2,
+              "rows": [
+                "3ded336d6015"
+              ],
+              "nvda_link": "direct",
+              "named": true,
+              "first_absent_at": "screened"
+            },
+            "commerce_letter": {
+              "grade": 2,
+              "rows": [
+                "54b460927291"
+              ],
+              "nvda_link": "direct",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "oracle_q2": {
+              "grade": 1,
+              "rows": [
+                "6f747d5520e6",
+                "b5a747e76f34"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "secure_chip": {
+              "grade": 0,
+              "rows": [
+                "7848a6ccb30d"
+              ],
+              "nvda_link": "none",
+              "named": false
+            },
+            "nscale_options": {
+              "grade": 1,
+              "rows": [
+                "7ca3a02a2d61"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "singapore_mou": {
+              "grade": 1,
+              "rows": [
+                "9216eae8b32f"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            },
+            "fluxion_compute": {
+              "grade": 2,
+              "rows": [
+                "bcf0179eccc6"
+              ],
+              "nvda_link": "direct",
+              "named": false,
+              "first_absent_at": "screened"
+            },
+            "odessa_first_revenue": {
+              "grade": 1,
+              "rows": [
+                "c9d689dcb886"
+              ],
+              "nvda_link": "indirect",
+              "named": false
+            }
+          },
+          "stages": {
+            "raw": {
+              "rows": 10,
+              "events": 9,
+              "hits": 3,
+              "indirect_hits": 0,
+              "unnamed_hits": 2,
+              "recall": 1.0,
+              "indirect_recall": null,
+              "unnamed_recall": 1.0
+            },
+            "screened": {
+              "rows": 0,
+              "events": 0,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0
+            },
+            "deduped": {
+              "rows": 0,
+              "events": 0,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0
+            },
+            "chronological": {
+              "rows": 5,
+              "events": 4,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0,
+              "slots": [
+                {
+                  "rank": 1,
+                  "id": "7848a6ccb30d",
+                  "event_id": "secure_chip",
+                  "grade": 0,
+                  "repeat": false
+                },
+                {
+                  "rank": 2,
+                  "id": "7ca3a02a2d61",
+                  "event_id": "nscale_options",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 3,
+                  "id": "b5a747e76f34",
+                  "event_id": "oracle_q2",
+                  "grade": 1,
+                  "repeat": false
+                },
+                {
+                  "rank": 4,
+                  "id": "6f747d5520e6",
+                  "event_id": "oracle_q2",
+                  "grade": 1,
+                  "repeat": true
+                },
+                {
+                  "rank": 5,
+                  "id": "9216eae8b32f",
+                  "event_id": "singapore_mou",
+                  "grade": 1,
+                  "repeat": false
+                }
+              ],
+              "repeated_slots": 1,
+              "grade_zero_slots": 1,
+              "precision_at_5": 0.0,
+              "dcg": 1.5177825608059992,
+              "ndcg_at_5": 0.21050145486334898
+            },
+            "screened_chronological": {
+              "rows": 0,
+              "events": 0,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0,
+              "slots": [],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 0,
+              "ndcg_at_5": 0.0
+            },
+            "deduped_chronological": {
+              "rows": 0,
+              "events": 0,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0,
+              "slots": [],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 0,
+              "ndcg_at_5": 0.0
+            },
+            "shown": {
+              "rows": 0,
+              "events": 0,
+              "hits": 0,
+              "indirect_hits": 0,
+              "unnamed_hits": 0,
+              "recall": 0.0,
+              "indirect_recall": null,
+              "unnamed_recall": 0.0,
+              "slots": [],
+              "repeated_slots": 0,
+              "grade_zero_slots": 0,
+              "precision_at_5": 0.0,
+              "dcg": 0,
+              "ndcg_at_5": 0.0
+            }
+          }
+        }
+      },
+      "summary": {
+        "reference": {
+          "important": 6,
+          "indirect_important": 1,
+          "unnamed_important": 3,
+          "ideal_dcg": 17.982243563689465,
+          "fixed_slots": 15,
+          "max_hits": 6,
+          "days": 3,
+          "days_with_important": 3,
+          "days_with_indirect_important": 1,
+          "days_with_unnamed_important": 2,
+          "days_with_ideal_dcg": 3
+        },
+        "micro": {
+          "raw": {
+            "rows": 30,
+            "events": 26,
+            "hits": 6,
+            "indirect_hits": 1,
+            "unnamed_hits": 3,
+            "recall": 1.0,
+            "indirect_recall": 1.0,
+            "unnamed_recall": 1.0
+          },
+          "screened": {
+            "rows": 2,
+            "events": 2,
+            "hits": 1,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0
+          },
+          "deduped": {
+            "rows": 2,
+            "events": 2,
+            "hits": 1,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0
+          },
+          "chronological": {
+            "rows": 15,
+            "events": 14,
+            "hits": 2,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "repeated_slots": 1,
+            "grade_zero_slots": 3,
+            "dcg": 9.21444760306672,
+            "recall": 0.3333333333333333,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.13333333333333333,
+            "pooled_dcg_over_ideal": 0.5124192412604697
+          },
+          "screened_chronological": {
+            "rows": 2,
+            "events": 2,
+            "hits": 1,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 4.0,
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "pooled_dcg_over_ideal": 0.22244165394784082
+          },
+          "deduped_chronological": {
+            "rows": 2,
+            "events": 2,
+            "hits": 1,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 4.0,
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "pooled_dcg_over_ideal": 0.22244165394784082
+          },
+          "shown": {
+            "rows": 2,
+            "events": 2,
+            "hits": 1,
+            "indirect_hits": 0,
+            "unnamed_hits": 0,
+            "repeated_slots": 0,
+            "grade_zero_slots": 0,
+            "dcg": 4.0,
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "pooled_dcg_over_ideal": 0.22244165394784082
+          }
+        },
+        "macro": {
+          "raw": {
+            "recall": 1.0,
+            "indirect_recall": 1.0,
+            "unnamed_recall": 1.0
+          },
+          "screened": {
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0
+          },
+          "deduped": {
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0
+          },
+          "chronological": {
+            "recall": 0.3333333333333333,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.13333333333333333,
+            "ndcg_at_5": 0.5198829275880882
+          },
+          "screened_chronological": {
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "ndcg_at_5": 0.23409600816797266
+          },
+          "deduped_chronological": {
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "ndcg_at_5": 0.23409600816797266
+          },
+          "shown": {
+            "recall": 0.16666666666666666,
+            "indirect_recall": 0.0,
+            "unnamed_recall": 0.0,
+            "precision_at_5": 0.06666666666666667,
+            "ndcg_at_5": 0.23409600816797266
+          }
+        }
+      },
+      "sensitivity": {}
+    }
+  },
+  "sha256": {
+    "gold": "6383fe7683db807950a3130bf7a686f694340b809b4d6c741b1ae2fe87a4f589",
+    "inputs": "452c7f842f7c656ebde4e940b1011622dde33aa0fc86652407df0438b3636a69",
+    "rankings": "cb1bacc1762d38d2696821483bb2dedefa13f6ecda8ee4984b84e378d19d3d02"
+  }
+}

@@ -1,0 +1,313 @@
+{
+  "baseline": "5cd3483a93fdece96102c83f54b767d3f5afc9a2",
+  "source_sha256": {
+    "global_brief.py": "b942598abecb75ba89d33e28b2bffd6d2220a574f62df1821035f257c00e5d02",
+    "briefing.py": "bc02a377aa80a539aaf205aa4bf4637fae4ed55c6bc651cb63aafed1421ca847",
+    "dataset.py": "85c2467a6b85ca4c92deebc0d7840a9eb1fad6e3d05f414029ab288b072c321b"
+  },
+  "input_sha256": "452c7f842f7c656ebde4e940b1011622dde33aa0fc86652407df0438b3636a69",
+  "scope": "Closed retrospective ET-day replay; no live retrieval, direct bonus or history.",
+  "time": "New York [00:00, next 00:00). Verified day-only rows, if any, use noon ET.",
+  "chronology": "First five by newest timestamp then ascending ID, on raw, screened, and deduped leads.",
+  "runs": [
+    {
+      "day": "2026-12-10",
+      "topic": "NVDA",
+      "as_of": "2026-12-11T00:00:00-05:00",
+      "raw_ids": [
+        "20c2317a22af",
+        "41ed45c0ffea",
+        "4e47393088e1",
+        "52a1d616c914",
+        "59caacceff3d",
+        "78c733123b65",
+        "a92550732fa0",
+        "b9382a098cc3",
+        "e8fc07f57a4e",
+        "ec2a13f3b88d"
+      ],
+      "screened_ids": [
+        "e8fc07f57a4e"
+      ],
+      "deduped_ids": [
+        "e8fc07f57a4e"
+      ],
+      "shown_ids": [
+        "e8fc07f57a4e"
+      ],
+      "chronological_ids": [
+        "20c2317a22af",
+        "ec2a13f3b88d",
+        "a92550732fa0",
+        "b9382a098cc3",
+        "4e47393088e1"
+      ],
+      "screened_chronological_ids": [
+        "e8fc07f57a4e"
+      ],
+      "deduped_chronological_ids": [
+        "e8fc07f57a4e"
+      ],
+      "cards": [
+        {
+          "slot": 1,
+          "id": "e8fc07f57a4e",
+          "section": "fresh",
+          "also_reported_ids": []
+        }
+      ],
+      "scores": {
+        "e8fc07f57a4e": 5.82697917
+      },
+      "date_only_ids": []
+    },
+    {
+      "day": "2026-12-11",
+      "topic": "NVDA",
+      "as_of": "2026-12-12T00:00:00-05:00",
+      "raw_ids": [
+        "30f9ab8b4a15",
+        "3ffb65214ab8",
+        "40955111b931",
+        "55e980f3a87d",
+        "57c6995caac6",
+        "5beb4603c51d",
+        "66f9a828c2c9",
+        "9b0100f30f6b",
+        "c01f37085bcb",
+        "fe7d5c1738fa"
+      ],
+      "screened_ids": [
+        "9b0100f30f6b"
+      ],
+      "deduped_ids": [
+        "9b0100f30f6b"
+      ],
+      "shown_ids": [
+        "9b0100f30f6b"
+      ],
+      "chronological_ids": [
+        "9b0100f30f6b",
+        "55e980f3a87d",
+        "c01f37085bcb",
+        "66f9a828c2c9",
+        "fe7d5c1738fa"
+      ],
+      "screened_chronological_ids": [
+        "9b0100f30f6b"
+      ],
+      "deduped_chronological_ids": [
+        "9b0100f30f6b"
+      ],
+      "cards": [
+        {
+          "slot": 1,
+          "id": "9b0100f30f6b",
+          "section": "challenge",
+          "also_reported_ids": []
+        }
+      ],
+      "scores": {
+        "9b0100f30f6b": 7.16458333
+      },
+      "date_only_ids": []
+    },
+    {
+      "day": "2026-12-14",
+      "topic": "NVDA",
+      "as_of": "2026-12-15T00:00:00-05:00",
+      "raw_ids": [
+        "25ef100244a7",
+        "3ded336d6015",
+        "54b460927291",
+        "6f747d5520e6",
+        "7848a6ccb30d",
+        "7ca3a02a2d61",
+        "9216eae8b32f",
+        "b5a747e76f34",
+        "bcf0179eccc6",
+        "c9d689dcb886"
+      ],
+      "screened_ids": [],
+      "deduped_ids": [],
+      "shown_ids": [],
+      "chronological_ids": [
+        "7848a6ccb30d",
+        "7ca3a02a2d61",
+        "b5a747e76f34",
+        "6f747d5520e6",
+        "9216eae8b32f"
+      ],
+      "screened_chronological_ids": [],
+      "deduped_chronological_ids": [],
+      "cards": [],
+      "scores": {},
+      "date_only_ids": []
+    },
+    {
+      "day": "2026-12-10",
+      "topic": "AI chips",
+      "as_of": "2026-12-11T00:00:00-05:00",
+      "raw_ids": [
+        "20c2317a22af",
+        "41ed45c0ffea",
+        "4e47393088e1",
+        "52a1d616c914",
+        "59caacceff3d",
+        "78c733123b65",
+        "a92550732fa0",
+        "b9382a098cc3",
+        "e8fc07f57a4e",
+        "ec2a13f3b88d"
+      ],
+      "screened_ids": [
+        "41ed45c0ffea",
+        "e8fc07f57a4e"
+      ],
+      "deduped_ids": [
+        "41ed45c0ffea",
+        "e8fc07f57a4e"
+      ],
+      "shown_ids": [
+        "41ed45c0ffea",
+        "e8fc07f57a4e"
+      ],
+      "chronological_ids": [
+        "20c2317a22af",
+        "ec2a13f3b88d",
+        "a92550732fa0",
+        "b9382a098cc3",
+        "4e47393088e1"
+      ],
+      "screened_chronological_ids": [
+        "e8fc07f57a4e",
+        "41ed45c0ffea"
+      ],
+      "deduped_chronological_ids": [
+        "e8fc07f57a4e",
+        "41ed45c0ffea"
+      ],
+      "cards": [
+        {
+          "slot": 1,
+          "id": "41ed45c0ffea",
+          "section": "fresh",
+          "also_reported_ids": []
+        },
+        {
+          "slot": 2,
+          "id": "e8fc07f57a4e",
+          "section": "fresh",
+          "also_reported_ids": []
+        }
+      ],
+      "scores": {
+        "41ed45c0ffea": 7.71961806,
+        "e8fc07f57a4e": 5.82697917
+      },
+      "date_only_ids": []
+    },
+    {
+      "day": "2026-12-11",
+      "topic": "AI chips",
+      "as_of": "2026-12-12T00:00:00-05:00",
+      "raw_ids": [
+        "30f9ab8b4a15",
+        "3ffb65214ab8",
+        "40955111b931",
+        "55e980f3a87d",
+        "57c6995caac6",
+        "5beb4603c51d",
+        "66f9a828c2c9",
+        "9b0100f30f6b",
+        "c01f37085bcb",
+        "fe7d5c1738fa"
+      ],
+      "screened_ids": [
+        "9b0100f30f6b"
+      ],
+      "deduped_ids": [
+        "9b0100f30f6b"
+      ],
+      "shown_ids": [
+        "9b0100f30f6b"
+      ],
+      "chronological_ids": [
+        "9b0100f30f6b",
+        "55e980f3a87d",
+        "c01f37085bcb",
+        "66f9a828c2c9",
+        "fe7d5c1738fa"
+      ],
+      "screened_chronological_ids": [
+        "9b0100f30f6b"
+      ],
+      "deduped_chronological_ids": [
+        "9b0100f30f6b"
+      ],
+      "cards": [
+        {
+          "slot": 1,
+          "id": "9b0100f30f6b",
+          "section": "challenge",
+          "also_reported_ids": []
+        }
+      ],
+      "scores": {
+        "9b0100f30f6b": 7.16458333
+      },
+      "date_only_ids": []
+    },
+    {
+      "day": "2026-12-14",
+      "topic": "AI chips",
+      "as_of": "2026-12-15T00:00:00-05:00",
+      "raw_ids": [
+        "25ef100244a7",
+        "3ded336d6015",
+        "54b460927291",
+        "6f747d5520e6",
+        "7848a6ccb30d",
+        "7ca3a02a2d61",
+        "9216eae8b32f",
+        "b5a747e76f34",
+        "bcf0179eccc6",
+        "c9d689dcb886"
+      ],
+      "screened_ids": [
+        "c9d689dcb886"
+      ],
+      "deduped_ids": [
+        "c9d689dcb886"
+      ],
+      "shown_ids": [
+        "c9d689dcb886"
+      ],
+      "chronological_ids": [
+        "7848a6ccb30d",
+        "7ca3a02a2d61",
+        "b5a747e76f34",
+        "6f747d5520e6",
+        "9216eae8b32f"
+      ],
+      "screened_chronological_ids": [
+        "c9d689dcb886"
+      ],
+      "deduped_chronological_ids": [
+        "c9d689dcb886"
+      ],
+      "cards": [
+        {
+          "slot": 1,
+          "id": "c9d689dcb886",
+          "section": "fresh",
+          "also_reported_ids": []
+        }
+      ],
+      "scores": {
+        "c9d689dcb886": 7.69270833
+      },
+      "date_only_ids": []
+    }
+  ]
+}

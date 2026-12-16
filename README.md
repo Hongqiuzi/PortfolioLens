@@ -22,6 +22,8 @@ The app binds to loopback only. Each fresh query is sent to the relevant public 
 
 ## Reading the brief
 
+The [English headline replay](docs/english-brief-audit.md) tests the rules on a small, separately labeled pool. It diagnosed the headline screen, not live feed coverage or stock-return prediction.
+
 - Focus on the highest-priority recent events and risk/constraint signals; the background section is for context rather than another daily reading queue.
 - Open the source for the actual reporting or disclosure. A sector signal is not automatically direct evidence about a company. Proposals, approvals, and completed outcomes are different milestones.
 - The live English brief screens English-language news with local title rules. This live edition has not been evaluated on a labeled feed. The optional Chinese BGE model compares titles to a fixed set of event descriptions, not to your portfolio or a private investment thesis. A headline can suggest an issue to check; it cannot verify the underlying story or its financial impact by itself.

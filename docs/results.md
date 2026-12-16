@@ -41,6 +41,37 @@ The rerun also deduplicates the rankings by source article group. Both pools hav
 
 The fine-tuned model retrieved nine relevant company–article pairs among the 30 slots in each pool. Sentence-level Precision@5 was .433 because multiple relevant sentences can come from one article. Both MiniLM variants recovered all nine article-level positives in the reviewed pool, so .300 is the highest possible Precision@5 there at six times five fixed slots. The lower article-level precision reflects a different unit and positive count, not a measured decline in ranking quality. The article-level diagnostic groups the scored excerpts. The benchmark uses a fixed review budget, while the demo's TF-IDF queue omits items with zero keyword overlap.
 
+## Why the lexical comparison needs care
+
+In the broad pool, **254 of 269** company–sentence pairs have zero TF-IDF cosine similarity. The fixed five-slot benchmark resolves ties by a deterministic hash, so **17 of 30** top-five slots have a score of zero. For Toyota, every candidate ties at zero. By contrast, the interactive TF-IDF demo omits zero-score items. The difference between MiniLM and this baseline therefore reflects a weakness of exact term matching in this particular sample; it does not show that MiniLM would beat every lexical retrieval system.
+
+To reproduce those counts from the project root after the [pinned dataset download and locked setup](../README.md#reproduce-the-experiment), run this block in a Python session in the project environment:
+
+```python
+import hashlib
+import json
+
+from scripts.dataset import COMPANIES, DEFAULT_DATA, ROOT, grouped_split, load_documents
+from scripts.rank import lexical_scores
+
+run = json.loads((ROOT / "docs/results.json").read_text(encoding="utf-8"))
+assert hashlib.sha256(DEFAULT_DATA.read_bytes()).hexdigest() == run["dataset_sha256"]
+documents, _ = load_documents(DEFAULT_DATA)
+test = grouped_split(documents, run["seed"])["test"]
+bench = run["evaluation"]["weak"]["tfidf"]
+total = slots = 0
+for company in COMPANIES:
+    scores = lexical_scores(company.query, [doc.text for doc in test])
+    by_id = dict(zip((doc.id for doc in test), scores))
+    ranked = bench["by_company"][company.key]["ranking"]
+    zeros = sum(by_id[sid] == 0 for sid in ranked)
+    top_zeros = sum(by_id[sid] == 0 for sid in ranked[:bench["k"]])
+    print(company.key, zeros, len(ranked), top_zeros)
+    total += zeros
+    slots += top_zeros
+print(total, slots)  # 254 17
+```
+
 ## Training and limits
 
 The 261 rows with traceable sources split into 179 training, 37 validation, and 45 held-out sentences. Training produced 358 triplets. Over four epochs the training loss fell from .323 to .166. Validation nDCG@5 reached .512 at epoch three, which was the selected checkpoint.
