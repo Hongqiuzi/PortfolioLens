@@ -1,0 +1,24 @@
+name: Windows release smoke test
+
+on:
+  push:
+    paths:
+      - .github/workflows/windows-smoke.yml
+      - scripts/windows_smoke.py
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  published-zip:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Check pinned ZIP first launch and simulated feed outage
+        env:
+          PYTHONUTF8: "1"
+        run: python -u scripts/windows_smoke.py
