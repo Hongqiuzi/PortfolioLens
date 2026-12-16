@@ -1,0 +1,83 @@
+{
+  "headlines": 30,
+  "primary_groups": 26,
+  "secondary_groups": 26,
+  "identical_groups": 26,
+  "unmatched_primary_groups": [],
+  "unmatched_secondary_groups": [],
+  "ai_chips_grade": {
+    "unique_events": 26,
+    "grade_counts_primary_rows_secondary_columns": [
+      [
+        7,
+        0,
+        0
+      ],
+      [
+        2,
+        7,
+        0
+      ],
+      [
+        0,
+        3,
+        7
+      ]
+    ],
+    "exact": 21,
+    "priority_agreement": 23,
+    "both_priority": 7,
+    "primary_only_priority": 3,
+    "secondary_only_priority": 0,
+    "neither_priority": 16,
+    "linear_weighted_kappa": 0.780405,
+    "disagreements": [
+      "20c2317a22af+e8fc07f57a4e",
+      "3ded336d6015",
+      "3ffb65214ab8",
+      "41ed45c0ffea",
+      "fe7d5c1738fa"
+    ],
+    "priority_disagreements": [
+      "20c2317a22af+e8fc07f57a4e",
+      "3ded336d6015",
+      "41ed45c0ffea"
+    ]
+  },
+  "nvda_grade": {
+    "unique_events": 26,
+    "grade_counts_primary_rows_secondary_columns": [
+      [
+        9,
+        0,
+        0
+      ],
+      [
+        3,
+        7,
+        1
+      ],
+      [
+        0,
+        0,
+        6
+      ]
+    ],
+    "exact": 22,
+    "priority_agreement": 25,
+    "both_priority": 6,
+    "primary_only_priority": 0,
+    "secondary_only_priority": 1,
+    "neither_priority": 19,
+    "linear_weighted_kappa": 0.821918,
+    "disagreements": [
+      "4e47393088e1",
+      "6f747d5520e6+b5a747e76f34",
+      "9216eae8b32f",
+      "ec2a13f3b88d"
+    ],
+    "priority_disagreements": [
+      "6f747d5520e6+b5a747e76f34"
+    ]
+  }
+}
