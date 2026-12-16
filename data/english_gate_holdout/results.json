@@ -1,0 +1,1070 @@
+{
+  "baseline": "5cd3483a93fdece96102c83f54b767d3f5afc9a2",
+  "revised_source_sha256": {
+    "global_brief.py": "2524733dfc60a647e45addb5a9e49f882530f4dc5cd4b83d9df124ae61848d15",
+    "briefing.py": "e67c63494dba255a227eaec29ca21f3cf8974902e9dc0a609c718d609e090324",
+    "chip_evidence.py": "5efaadf451da200ef7f8182db7768ff41723ae89aff5b4d6aa5e8d3041f99a6c"
+  },
+  "diagnostic": {
+    "inputs_sha256": "452c7f842f7c656ebde4e940b1011622dde33aa0fc86652407df0438b3636a69",
+    "labels_sha256": "6383fe7683db807950a3130bf7a686f694340b809b4d6c741b1ae2fe87a4f589",
+    "summary_sources": {
+      "none": 30
+    },
+    "variants": {
+      "baseline_title": {
+        "AI chips": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 7,
+            "raw_grade1": 9,
+            "raw_grade2": 10,
+            "raw_unnamed_grade2": 7,
+            "screened_titles": 4,
+            "screened_grade0": 0,
+            "screened_grade1": 1,
+            "screened_grade2": 3,
+            "screened_unnamed_grade2": 2,
+            "deduped_titles": 4,
+            "deduped_grade0": 0,
+            "deduped_grade1": 1,
+            "deduped_grade2": 3,
+            "deduped_unnamed_grade2": 2,
+            "shown_titles": 4,
+            "shown_grade0": 0,
+            "shown_grade1": 1,
+            "shown_grade2": 3,
+            "shown_unnamed_grade2": 2,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-10": {
+              "raw": [
+                "20c2317a22af",
+                "41ed45c0ffea",
+                "4e47393088e1",
+                "52a1d616c914",
+                "59caacceff3d",
+                "78c733123b65",
+                "a92550732fa0",
+                "b9382a098cc3",
+                "e8fc07f57a4e",
+                "ec2a13f3b88d"
+              ],
+              "screened": [
+                "41ed45c0ffea",
+                "e8fc07f57a4e"
+              ],
+              "deduped": [
+                "41ed45c0ffea",
+                "e8fc07f57a4e"
+              ],
+              "shown": [
+                "41ed45c0ffea",
+                "e8fc07f57a4e"
+              ]
+            },
+            "2026-12-11": {
+              "raw": [
+                "30f9ab8b4a15",
+                "3ffb65214ab8",
+                "40955111b931",
+                "55e980f3a87d",
+                "57c6995caac6",
+                "5beb4603c51d",
+                "66f9a828c2c9",
+                "9b0100f30f6b",
+                "c01f37085bcb",
+                "fe7d5c1738fa"
+              ],
+              "screened": [
+                "9b0100f30f6b"
+              ],
+              "deduped": [
+                "9b0100f30f6b"
+              ],
+              "shown": [
+                "9b0100f30f6b"
+              ]
+            },
+            "2026-12-14": {
+              "raw": [
+                "25ef100244a7",
+                "3ded336d6015",
+                "54b460927291",
+                "6f747d5520e6",
+                "7848a6ccb30d",
+                "7ca3a02a2d61",
+                "9216eae8b32f",
+                "b5a747e76f34",
+                "bcf0179eccc6",
+                "c9d689dcb886"
+              ],
+              "screened": [
+                "c9d689dcb886"
+              ],
+              "deduped": [
+                "c9d689dcb886"
+              ],
+              "shown": [
+                "c9d689dcb886"
+              ]
+            }
+          }
+        },
+        "NVDA": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 9,
+            "raw_grade1": 11,
+            "raw_grade2": 6,
+            "raw_unnamed_grade2": 3,
+            "screened_titles": 2,
+            "screened_grade0": 0,
+            "screened_grade1": 1,
+            "screened_grade2": 1,
+            "screened_unnamed_grade2": 0,
+            "deduped_titles": 2,
+            "deduped_grade0": 0,
+            "deduped_grade1": 1,
+            "deduped_grade2": 1,
+            "deduped_unnamed_grade2": 0,
+            "shown_titles": 2,
+            "shown_grade0": 0,
+            "shown_grade1": 1,
+            "shown_grade2": 1,
+            "shown_unnamed_grade2": 0,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-10": {
+              "raw": [
+                "20c2317a22af",
+                "41ed45c0ffea",
+                "4e47393088e1",
+                "52a1d616c914",
+                "59caacceff3d",
+                "78c733123b65",
+                "a92550732fa0",
+                "b9382a098cc3",
+                "e8fc07f57a4e",
+                "ec2a13f3b88d"
+              ],
+              "screened": [
+                "e8fc07f57a4e"
+              ],
+              "deduped": [
+                "e8fc07f57a4e"
+              ],
+              "shown": [
+                "e8fc07f57a4e"
+              ]
+            },
+            "2026-12-11": {
+              "raw": [
+                "30f9ab8b4a15",
+                "3ffb65214ab8",
+                "40955111b931",
+                "55e980f3a87d",
+                "57c6995caac6",
+                "5beb4603c51d",
+                "66f9a828c2c9",
+                "9b0100f30f6b",
+                "c01f37085bcb",
+                "fe7d5c1738fa"
+              ],
+              "screened": [
+                "9b0100f30f6b"
+              ],
+              "deduped": [
+                "9b0100f30f6b"
+              ],
+              "shown": [
+                "9b0100f30f6b"
+              ]
+            },
+            "2026-12-14": {
+              "raw": [
+                "25ef100244a7",
+                "3ded336d6015",
+                "54b460927291",
+                "6f747d5520e6",
+                "7848a6ccb30d",
+                "7ca3a02a2d61",
+                "9216eae8b32f",
+                "b5a747e76f34",
+                "bcf0179eccc6",
+                "c9d689dcb886"
+              ],
+              "screened": [],
+              "deduped": [],
+              "shown": []
+            }
+          }
+        }
+      },
+      "revised_title": {
+        "AI chips": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 7,
+            "raw_grade1": 9,
+            "raw_grade2": 10,
+            "raw_unnamed_grade2": 7,
+            "screened_titles": 10,
+            "screened_grade0": 0,
+            "screened_grade1": 2,
+            "screened_grade2": 8,
+            "screened_unnamed_grade2": 5,
+            "deduped_titles": 10,
+            "deduped_grade0": 0,
+            "deduped_grade1": 2,
+            "deduped_grade2": 8,
+            "deduped_unnamed_grade2": 5,
+            "shown_titles": 10,
+            "shown_grade0": 0,
+            "shown_grade1": 2,
+            "shown_grade2": 8,
+            "shown_unnamed_grade2": 5,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-10": {
+              "raw": [
+                "20c2317a22af",
+                "41ed45c0ffea",
+                "4e47393088e1",
+                "52a1d616c914",
+                "59caacceff3d",
+                "78c733123b65",
+                "a92550732fa0",
+                "b9382a098cc3",
+                "e8fc07f57a4e",
+                "ec2a13f3b88d"
+              ],
+              "screened": [
+                "41ed45c0ffea",
+                "4e47393088e1",
+                "b9382a098cc3",
+                "e8fc07f57a4e"
+              ],
+              "deduped": [
+                "41ed45c0ffea",
+                "b9382a098cc3",
+                "4e47393088e1",
+                "e8fc07f57a4e"
+              ],
+              "shown": [
+                "41ed45c0ffea",
+                "b9382a098cc3",
+                "4e47393088e1",
+                "e8fc07f57a4e"
+              ]
+            },
+            "2026-12-11": {
+              "raw": [
+                "30f9ab8b4a15",
+                "3ffb65214ab8",
+                "40955111b931",
+                "55e980f3a87d",
+                "57c6995caac6",
+                "5beb4603c51d",
+                "66f9a828c2c9",
+                "9b0100f30f6b",
+                "c01f37085bcb",
+                "fe7d5c1738fa"
+              ],
+              "screened": [
+                "5beb4603c51d",
+                "9b0100f30f6b"
+              ],
+              "deduped": [
+                "9b0100f30f6b",
+                "5beb4603c51d"
+              ],
+              "shown": [
+                "5beb4603c51d",
+                "9b0100f30f6b"
+              ]
+            },
+            "2026-12-14": {
+              "raw": [
+                "25ef100244a7",
+                "3ded336d6015",
+                "54b460927291",
+                "6f747d5520e6",
+                "7848a6ccb30d",
+                "7ca3a02a2d61",
+                "9216eae8b32f",
+                "b5a747e76f34",
+                "bcf0179eccc6",
+                "c9d689dcb886"
+              ],
+              "screened": [
+                "3ded336d6015",
+                "54b460927291",
+                "bcf0179eccc6",
+                "c9d689dcb886"
+              ],
+              "deduped": [
+                "c9d689dcb886",
+                "3ded336d6015",
+                "bcf0179eccc6",
+                "54b460927291"
+              ],
+              "shown": [
+                "c9d689dcb886",
+                "3ded336d6015",
+                "bcf0179eccc6",
+                "54b460927291"
+              ]
+            }
+          }
+        },
+        "NVDA": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 9,
+            "raw_grade1": 11,
+            "raw_grade2": 6,
+            "raw_unnamed_grade2": 3,
+            "screened_titles": 4,
+            "screened_grade0": 0,
+            "screened_grade1": 1,
+            "screened_grade2": 3,
+            "screened_unnamed_grade2": 0,
+            "deduped_titles": 4,
+            "deduped_grade0": 0,
+            "deduped_grade1": 1,
+            "deduped_grade2": 3,
+            "deduped_unnamed_grade2": 0,
+            "shown_titles": 4,
+            "shown_grade0": 0,
+            "shown_grade1": 1,
+            "shown_grade2": 3,
+            "shown_unnamed_grade2": 0,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-10": {
+              "raw": [
+                "20c2317a22af",
+                "41ed45c0ffea",
+                "4e47393088e1",
+                "52a1d616c914",
+                "59caacceff3d",
+                "78c733123b65",
+                "a92550732fa0",
+                "b9382a098cc3",
+                "e8fc07f57a4e",
+                "ec2a13f3b88d"
+              ],
+              "screened": [
+                "b9382a098cc3",
+                "e8fc07f57a4e"
+              ],
+              "deduped": [
+                "b9382a098cc3",
+                "e8fc07f57a4e"
+              ],
+              "shown": [
+                "b9382a098cc3",
+                "e8fc07f57a4e"
+              ]
+            },
+            "2026-12-11": {
+              "raw": [
+                "30f9ab8b4a15",
+                "3ffb65214ab8",
+                "40955111b931",
+                "55e980f3a87d",
+                "57c6995caac6",
+                "5beb4603c51d",
+                "66f9a828c2c9",
+                "9b0100f30f6b",
+                "c01f37085bcb",
+                "fe7d5c1738fa"
+              ],
+              "screened": [
+                "9b0100f30f6b"
+              ],
+              "deduped": [
+                "9b0100f30f6b"
+              ],
+              "shown": [
+                "9b0100f30f6b"
+              ]
+            },
+            "2026-12-14": {
+              "raw": [
+                "25ef100244a7",
+                "3ded336d6015",
+                "54b460927291",
+                "6f747d5520e6",
+                "7848a6ccb30d",
+                "7ca3a02a2d61",
+                "9216eae8b32f",
+                "b5a747e76f34",
+                "bcf0179eccc6",
+                "c9d689dcb886"
+              ],
+              "screened": [
+                "3ded336d6015"
+              ],
+              "deduped": [
+                "3ded336d6015"
+              ],
+              "shown": [
+                "3ded336d6015"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "holdout": {
+    "inputs_sha256": "bb1c3d18ea6d21b4c407a8ef59353fb4558c61c8200870bb06a3689b775f2a59",
+    "labels_sha256": "b72f88ec42cfe5ad97cc62c2297c6d2972d04eed7cba1641a844c40712212e01",
+    "summary_sources": {
+      "publisher": 30
+    },
+    "variants": {
+      "baseline_title": {
+        "AI chips": {
+          "totals": {
+            "underfilled_days": 2,
+            "raw_titles": 30,
+            "raw_grade0": 7,
+            "raw_grade1": 9,
+            "raw_grade2": 10,
+            "raw_unnamed_grade2": 6,
+            "screened_titles": 6,
+            "screened_grade0": 1,
+            "screened_grade1": 1,
+            "screened_grade2": 4,
+            "screened_unnamed_grade2": 2,
+            "deduped_titles": 6,
+            "deduped_grade0": 1,
+            "deduped_grade1": 1,
+            "deduped_grade2": 4,
+            "deduped_unnamed_grade2": 2,
+            "shown_titles": 6,
+            "shown_grade0": 1,
+            "shown_grade1": 1,
+            "shown_grade2": 4,
+            "shown_unnamed_grade2": 2,
+            "repeated_slots": 0,
+            "grade0_slots": 1
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "deduped": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ],
+              "shown": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [],
+              "deduped": [],
+              "shown": []
+            }
+          }
+        },
+        "NVDA": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 9,
+            "raw_grade1": 10,
+            "raw_grade2": 7,
+            "raw_unnamed_grade2": 2,
+            "screened_titles": 4,
+            "screened_grade0": 0,
+            "screened_grade1": 2,
+            "screened_grade2": 2,
+            "screened_unnamed_grade2": 0,
+            "deduped_titles": 4,
+            "deduped_grade0": 0,
+            "deduped_grade1": 2,
+            "deduped_grade2": 2,
+            "deduped_unnamed_grade2": 0,
+            "shown_titles": 4,
+            "shown_grade0": 0,
+            "shown_grade1": 2,
+            "shown_grade2": 2,
+            "shown_unnamed_grade2": 0,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6a3af6d35799",
+                "c0fa2749de99"
+              ],
+              "deduped": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4"
+              ],
+              "shown": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [],
+              "deduped": [],
+              "shown": []
+            }
+          }
+        }
+      },
+      "revised_title": {
+        "AI chips": {
+          "totals": {
+            "underfilled_days": 2,
+            "raw_titles": 30,
+            "raw_grade0": 7,
+            "raw_grade1": 9,
+            "raw_grade2": 10,
+            "raw_unnamed_grade2": 6,
+            "screened_titles": 7,
+            "screened_grade0": 1,
+            "screened_grade1": 1,
+            "screened_grade2": 5,
+            "screened_unnamed_grade2": 3,
+            "deduped_titles": 7,
+            "deduped_grade0": 1,
+            "deduped_grade1": 1,
+            "deduped_grade2": 5,
+            "deduped_unnamed_grade2": 3,
+            "shown_titles": 7,
+            "shown_grade0": 1,
+            "shown_grade1": 1,
+            "shown_grade2": 5,
+            "shown_unnamed_grade2": 3,
+            "repeated_slots": 0,
+            "grade0_slots": 1
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "deduped": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ],
+              "shown": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [
+                "54bd8f238dc6"
+              ],
+              "deduped": [
+                "54bd8f238dc6"
+              ],
+              "shown": [
+                "54bd8f238dc6"
+              ]
+            }
+          }
+        },
+        "NVDA": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 9,
+            "raw_grade1": 10,
+            "raw_grade2": 7,
+            "raw_unnamed_grade2": 2,
+            "screened_titles": 4,
+            "screened_grade0": 0,
+            "screened_grade1": 2,
+            "screened_grade2": 2,
+            "screened_unnamed_grade2": 0,
+            "deduped_titles": 4,
+            "deduped_grade0": 0,
+            "deduped_grade1": 2,
+            "deduped_grade2": 2,
+            "deduped_unnamed_grade2": 0,
+            "shown_titles": 4,
+            "shown_grade0": 0,
+            "shown_grade1": 2,
+            "shown_grade2": 2,
+            "shown_unnamed_grade2": 0,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6a3af6d35799",
+                "c0fa2749de99"
+              ],
+              "deduped": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4"
+              ],
+              "shown": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [],
+              "deduped": [],
+              "shown": []
+            }
+          }
+        }
+      },
+      "revised_publisher_probe": {
+        "AI chips": {
+          "totals": {
+            "underfilled_days": 2,
+            "raw_titles": 30,
+            "raw_grade0": 7,
+            "raw_grade1": 9,
+            "raw_grade2": 10,
+            "raw_unnamed_grade2": 6,
+            "screened_titles": 7,
+            "screened_grade0": 1,
+            "screened_grade1": 1,
+            "screened_grade2": 5,
+            "screened_unnamed_grade2": 3,
+            "deduped_titles": 7,
+            "deduped_grade0": 1,
+            "deduped_grade1": 1,
+            "deduped_grade2": 5,
+            "deduped_unnamed_grade2": 3,
+            "shown_titles": 7,
+            "shown_grade0": 1,
+            "shown_grade1": 1,
+            "shown_grade2": 5,
+            "shown_unnamed_grade2": 3,
+            "repeated_slots": 0,
+            "grade0_slots": 1
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "deduped": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ],
+              "shown": [
+                "6603734bae48",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [
+                "54bd8f238dc6"
+              ],
+              "deduped": [
+                "54bd8f238dc6"
+              ],
+              "shown": [
+                "54bd8f238dc6"
+              ]
+            }
+          }
+        },
+        "NVDA": {
+          "totals": {
+            "underfilled_days": 3,
+            "raw_titles": 30,
+            "raw_grade0": 9,
+            "raw_grade1": 10,
+            "raw_grade2": 7,
+            "raw_unnamed_grade2": 2,
+            "screened_titles": 5,
+            "screened_grade0": 0,
+            "screened_grade1": 2,
+            "screened_grade2": 3,
+            "screened_unnamed_grade2": 1,
+            "deduped_titles": 5,
+            "deduped_grade0": 0,
+            "deduped_grade1": 2,
+            "deduped_grade2": 3,
+            "deduped_unnamed_grade2": 1,
+            "shown_titles": 5,
+            "shown_grade0": 0,
+            "shown_grade1": 2,
+            "shown_grade2": 3,
+            "shown_unnamed_grade2": 1,
+            "repeated_slots": 0,
+            "grade0_slots": 0
+          },
+          "days": {
+            "2026-12-07": {
+              "raw": [
+                "277312d9a5a0",
+                "29c786e7d573",
+                "31a4665ecedb",
+                "58f2cf35d55c",
+                "90cf8695e7e8",
+                "940a34afa3fa",
+                "b28a0007e15f",
+                "c7dc51df4b9e",
+                "e50ffac54521",
+                "eb4f2594aaa2"
+              ],
+              "screened": [
+                "e50ffac54521"
+              ],
+              "deduped": [
+                "e50ffac54521"
+              ],
+              "shown": [
+                "e50ffac54521"
+              ]
+            },
+            "2026-12-08": {
+              "raw": [
+                "073c6c793562",
+                "15c2f55e16a4",
+                "3907a1c3d1b1",
+                "50cf511dc01f",
+                "6603734bae48",
+                "6990cc9e20ba",
+                "6a3af6d35799",
+                "6e56c24568ae",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "screened": [
+                "15c2f55e16a4",
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "d6961c5c5ef7"
+              ],
+              "deduped": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ],
+              "shown": [
+                "6a3af6d35799",
+                "c0fa2749de99",
+                "15c2f55e16a4",
+                "d6961c5c5ef7"
+              ]
+            },
+            "2026-12-09": {
+              "raw": [
+                "00c70878b91c",
+                "33d6be9a27fb",
+                "42f93f48c6f8",
+                "50a770788649",
+                "50c66a8cec6a",
+                "54bd8f238dc6",
+                "77dc2b97d690",
+                "88eac33e8b66",
+                "896b0d8a7fb8",
+                "eef4ed38087a"
+              ],
+              "screened": [],
+              "deduped": [],
+              "shown": []
+            }
+          }
+        }
+      }
+    }
+  }
+}

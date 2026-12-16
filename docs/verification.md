@@ -39,3 +39,9 @@ The browser fixtures checked automatic reload of the selected watch, add/remove 
 ## English curated replay
 
 The [blind English headline audit](english-brief-audit.md) checked 30 supplied headlines (26 events) on three ET days. The title gate retained 3/10 grade-2 events on AI chips and 1/6 on NVDA. The release code and frozen findings can be replayed without network access. Separate live smoke checks still measure availability and rendering only, not live ranking accuracy.
+
+## English intake follow-up (December 16, 2026)
+
+The [independent dated replay and development-set regression](english-gate-validation.md) distinguish title-only changes from a conditional publisher-description test. Both existing archived audit commands still reproduce the frozen baseline, and all 93 current unit tests passed on the locked base environment. A synthetic feed-to-HTTP check demonstrated the explicitly corroborated NVIDIA match and rejected the same scenario without issuer evidence.
+
+A real Linux HTTP check served default English, AI chips, NVDA, and Chinese AIoT; after a simulated feed outage and restart, each saved brief retained its timestamp and cards, and a never-opened watch did not borrow a cache. [Native Windows Server 2025 x64 CI](https://github.com/Hongqiuzi/PortfolioLens/actions/runs/49742437123/job/153234051646) passed the frozen production ZIP: real CMD startup, Chrome rendering, AI chips API budget/source checks, and the simulated cold-to-cached restart. Local Windows 10/11 on the student's device was not tested. Live response is not a measurement of event recall.
