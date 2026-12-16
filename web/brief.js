@@ -27,7 +27,7 @@ const LOCALES = {
     saveWatch: 'Save watch', removeWatch: 'Remove saved watch', saved: 'Watch saved.', removed: 'Saved watch removed.',
     limit: 'Save up to 8 watches per language.', storageUnavailable: 'This browser could not save your watch.',
     briefStatus: 'Brief status', coverage: 'Coverage', news: 'Selected market events', sources: 'View sources and ranking',
-    note: 'Headlines are leads to verify, not proof of company impact or investment advice.',
+    note: 'Headlines and publisher-feed descriptions are leads to verify, not proof of company impact or investment advice.',
     changes: {new: 'New to brief', update: 'New development', seen: 'Previously collected'},
     sourceStates: {ok: 'Responding', empty: 'No candidates returned', failed: 'Connection failed', stale: 'May be out of date'},
     unknownState: 'Status unknown', results: count => count + ' returned', latest: 'Latest report',
@@ -40,6 +40,7 @@ const LOCALES = {
     risk: 'Risk or constraint', untitled: 'Untitled event', event: 'Event date', datePublished: 'Publication date',
     reported: 'Reported', sourceLink: 'Check source', reportLink: 'Read report', tab: ' (new tab)',
     evidence: 'Evidence', linkedEvidence: 'A source is linked', headlineEvidence: 'Headline lead; not independently verified',
+    feedExcerpt: 'Publisher feed excerpt',
     stage: 'Stage', why: 'Why check it', next: 'What to verify next', other: 'Other reporting',
     priority: 'Priority reads', background: 'Earlier context',
     noCandidates: 'Sources responded, but returned no candidates in the watch window.',
@@ -201,6 +202,10 @@ function showItem(item) {
   const report = link(loc.reportLink, item.url, loc.reportLink + colon() + title);
   const evidence = item.evidence_status || (verified ? loc.linkedEvidence : loc.headlineEvidence);
   card.append(cardField(loc.evidence, evidence));
+  if (language === 'en' && item.match_basis === 'summary' &&
+      typeof item.evidence_excerpt === 'string' && item.evidence_excerpt.trim()) {
+    card.append(cardField(loc.feedExcerpt, item.evidence_excerpt.trim().slice(0, 240)));
+  }
   if (item.event_stage) card.append(cardField(loc.stage, item.event_stage));
   if (item.impact && item.impact !== item.next_check) card.append(cardField(loc.why, item.impact));
   if (item.next_check) card.append(cardField(loc.next, item.next_check));

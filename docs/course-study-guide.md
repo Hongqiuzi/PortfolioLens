@@ -62,7 +62,7 @@ Separate the three kinds of evidence:
 
 | What you show | What it supports |
 | --- | --- |
-| English Market Brief at `/` | A rules-based workflow for browsing current sources, switching topics, and seeing whether the refresh succeeded. The separate [blind headline replay](english-brief-audit.md) retained and displayed 3/10 important sector events and 1/6 NVDA events in a curated three-day pool. This is not a live accuracy or feed-coverage estimate. |
+| English Market Brief at `/` | A rules-based workflow for browsing current sources, switching topics, and seeing whether the refresh succeeded. The [original baseline replay](english-brief-audit.md) retained and displayed 3/10 important sector events and 1/6 NVDA events. The [intake follow-up](english-gate-validation.md) evaluates the revised English rules on a separate dated corpus. Neither estimates live feed coverage. |
 | Controlled English experiment at `/review` and [archived benchmark](results.md) | The FinER-ABSA model comparisons in Sections 2–3. The experiment page still permits pasted or synthetic sample excerpts; those demo items do not produce the published benchmark. |
 | Optional China AI / AIoT view and [dated pilot](china_eval.md) | An exploratory replay separate from English results and live coverage. On 34 curated events across three dates, the headline screen retained 4 of 15 important events and 1 of 3 thesis challenges. Whole-pool nDCG@5 was .400 for chronology, .460 for fixed rules and .406 with BGE. Fewer than five items survived per date, so all rankers had the same P@5 (.267). These figures come from one agent-led labeling pass and do not transfer to U.S. or other English feeds. |
 

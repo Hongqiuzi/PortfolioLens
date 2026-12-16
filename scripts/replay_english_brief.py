@@ -10,7 +10,18 @@ import hashlib
 import json
 from pathlib import Path
 
-from scripts import briefing, dataset, global_brief as app
+from scripts import dataset
+from scripts._baseline_5cd3483 import briefing, global_brief as app
+
+
+def _offline_only(*args, **kwargs):
+    raise AssertionError('A frozen replay must never fetch a live feed.')
+
+
+# The archive is byte-identical to the original, including its absolute import
+# from scripts.briefing. Only rebind that interface in the private snapshot.
+app.FEED_URL, app.Headline, app.read_rss = briefing.FEED_URL, briefing.Headline, _offline_only
+
 
 BASELINE = '5cd3483a93fdece96102c83f54b767d3f5afc9a2'
 # CRLF checkouts normalize to LF. Do not silently substitute a later set of rules.
@@ -66,7 +77,9 @@ def read_inputs(path):
     return by_day
 
 
-def replay_day(rows, day, topic, clock='midpoint'):
+def replay_day(rows, day, topic, clock='midpoint', *, engine=app, summaries=None):
+    if summaries and engine is app:
+        raise ValueError('The frozen baseline is title-only.')
     start = datetime.combine(date.fromisoformat(day), time.min, ET)
     end = start + timedelta(days=1)
     now = end.astimezone(timezone.utc)
@@ -79,23 +92,24 @@ def replay_day(rows, day, topic, clock='midpoint'):
             continue
         if not start <= stamp < end:
             raise ValueError(f'{key}: published outside the replay day.')
-        inputs[key] = app.Headline(row['title'], row['publisher'], stamp, row['url'], published is None)
+        extra = {'summary': summaries[key]} if summaries and key in summaries else {}
+        inputs[key] = engine.Headline(row['title'], row['publisher'], stamp, row['url'], published is None, **extra)
 
     # Inject under exactly one aggregator channel: the app normally queries two.
     # This tests the production title gate, deduplication, scoring and section
     # ordering, not whether a headline would have been found in the first place.
-    watch = app.watch_topic(topic)
-    first, _ = app._queries(watch)
-    brief = app.build_global_brief(topic, now=now, fetch=lambda q: list(inputs.values()) if q == first else [])
+    watch = engine.watch_topic(topic)
+    first, _ = engine._queries(watch)
+    brief = engine.build_global_brief(topic, now=now, fetch=lambda q: list(inputs.values()) if q == first else [])
     if brief['seen'] != len(inputs) or any(item['section'] == 'background' for item in brief['items']):
         raise RuntimeError('Replay lost a URL or unexpectedly included a collapsed background card.')
 
     # The product output above, not a reconstructed score sort, defines the display.
-    by_url = {app._url(h.url): key for key, h in inputs.items()}
+    by_url = {engine._url(h.url): key for key, h in inputs.items()}
     matches = {key: match for key, h in inputs.items()
-               if (match := app._candidate(h, watch, now, direct=False))}
-    leads = app._dedupe(list(matches.values()))
-    if app._select(leads, now) != brief['items']:
+               if (match := engine._candidate(h, watch, now, direct=False))}
+    leads = engine._dedupe(list(matches.values()))
+    if engine._select(leads, now) != brief['items']:
         raise RuntimeError('Trace disagrees with production selection.')
     cards = [{'slot': n, 'id': by_url[item['url']], 'section': item['section'],
               'also_reported_ids': [by_url[ref['url']] for ref in item['also_reported']]}

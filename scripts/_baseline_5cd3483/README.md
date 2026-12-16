@@ -1,0 +1,3 @@
+# Immutable offline replay dependencies
+
+`global_brief.py` and `briefing.py` are verbatim source snapshots from [5cd3483](https://github.com/Hongqiuzi/PortfolioLens/tree/5cd3483a93fdece96102c83f54b767d3f5afc9a2/scripts). Do not edit them when changing the live product. They are **not the running application's code**. The offline replay checks both SHA-256 hashes and the hash of the still-unmodified `scripts/dataset.py`. The original absolute import of the headline class is rebound only on this archived module to the archived class; networking is disabled in the replay, and all candidates are explicitly supplied.

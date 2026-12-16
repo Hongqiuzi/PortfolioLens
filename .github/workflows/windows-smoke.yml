@@ -6,6 +6,11 @@ on:
       - .github/workflows/windows-smoke.yml
       - scripts/windows_smoke.py
       - Start_PortfolioLens.cmd
+      - scripts/app.py
+      - scripts/briefing.py
+      - scripts/chip_evidence.py
+      - scripts/global_brief.py
+      - web/brief.js
   workflow_dispatch:
 
 permissions:

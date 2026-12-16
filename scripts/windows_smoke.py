@@ -99,6 +99,29 @@ def launch(project, env, phase):
             print(log.read().decode('utf-8', errors='replace')[-3000:])
 
 
+def check_english_gate(url):
+    # An empty, successfully refreshed queue is valid; never assert a specific story.
+    with urlopen(url + 'brief?lang=en&topic=AI%20chips', timeout=40) as response:
+        data = json.load(response)
+    require(data['topic'] == 'AI chips' and data['language'] == 'en'
+            and data['ranker'] == 'rules' and not data['cached'], 'Unexpected sector watch or ranker')
+    require(data['status'] in ('live', 'partial') and data['source_health']
+            and any(source['state'] != 'failed' for source in data['source_health']),
+            'No responding source for the sector watch')
+    cards = data['items']
+    require(isinstance(cards, list) and len(cards) <= 5, 'Invalid reading budget')
+    summary_matches = 0
+    for card in cards:
+        require(card['source'] and card['title'] and card['published']
+                and card['url'].startswith('https://'), 'Missing English source evidence')
+        require(card['match_basis'] in ('headline', 'summary') and card['evidence_status'],
+                'Missing English selection basis')
+        if card['match_basis'] == 'summary':
+            require(card['evidence_excerpt'].strip(), 'Summary match lacks supporting text')
+            summary_matches += 1
+    print(f'AI chips: {len(cards)} cards, {summary_matches} summary matches; source checks OK.')
+
+
 def check(work):
     print(platform.platform(), platform.machine())
     with socket.socket() as probe:
@@ -118,6 +141,9 @@ def check(work):
         saved = json.loads(files[0].read_text(encoding='utf-8'))['brief']
         require(saved['topic'] == 'AI & technology' and 0 < len(saved['items']) <= 5, 'Wrong snapshot')
         print(f"Cold: {saved['status']}; {len(saved['items'])} cards from {len(saved['sources'])} providers")
+
+        # Run this after the single default snapshot assertion. Keep NVDA unsaved.
+        check_english_gate(url)
 
     # A reserved, non-listening loopback port rejects this child process's external requests.
     with socket.socket() as closed:

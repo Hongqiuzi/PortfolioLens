@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
@@ -70,6 +71,7 @@ class Headline:
     published: datetime
     url: str
     date_only: bool = False
+    summary: str = ''
 
 
 CHANNELS = (
@@ -171,6 +173,51 @@ def fetch_headlines(query):
     return read_rss(f'{FEED_URL}?{params}', 'news.google.com')
 
 
+class _FeedText(HTMLParser):
+    """Keep prose, never another article's link, scripts or markup attributes."""
+    excluded = {'a', 'script', 'style', 'iframe', 'noscript', 'nav', 'aside', 'footer', 'ul', 'ol', 'svg'}
+
+    def __init__(self):
+        super().__init__()
+        self.hidden = []
+        self.text = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in self.excluded:
+            self.hidden.append(tag)
+        if tag in {'p', 'br', 'div', 'li'} and self.text and not self.hidden:
+            self.text.append(' ')
+
+    def handle_endtag(self, tag):
+        if self.hidden and self.hidden[-1] == tag:
+            self.hidden.pop()
+
+    def handle_data(self, data):
+        if not self.hidden:
+            self.text.append(data)
+
+
+def feed_summary(value, title):
+    """Plain paragraph text from a bounded, single publisher RSS description."""
+    if not isinstance(value, str) or not value:
+        return ''
+    parser = _FeedText()
+    try:
+        parser.feed(value[:4096])
+        parser.close()
+    except (AssertionError, ValueError):
+        return ''
+    text = ' '.join(' '.join(parser.text).split())
+    # Don't use footers, syndicated links, disclaimers or adjacent story text as evidence.
+    text = re.split(r'\b(?:read (?:more|also)|related (?:stories|articles|news|coverage)|'
+                    r'also read|see also|more from|forward[- ]looking statements|subscribe (?:to|now))\b',
+                    text, maxsplit=1, flags=re.I)[0]
+    text = re.sub(r'(?:https?://|www\.)\S+', '', text, flags=re.I).strip()[:900]
+    if '<' in text or '>' in text or normalize(text) == normalize(title):
+        return ''
+    return text
+
+
 def read_rss(url, domain, publisher=None):
     request = Request(url, headers={
         'User-Agent': 'PortfolioLens/1.0', 'Accept': 'application/rss+xml, application/xml',
@@ -212,7 +259,11 @@ def read_rss(url, domain, publisher=None):
         suffix = f' - {source}'
         if title.endswith(suffix):
             title = title[:-len(suffix)].strip()
-        articles.append(Headline(title, source, date.astimezone(timezone.utc), url))
+        # Aggregator descriptions can contain HTML lists of other stories.
+        # Only a publisher's own item description can supply context.
+        summary = (feed_summary(node.findtext('description'), title)
+                   if publisher and domain != 'news.google.com' else '')
+        articles.append(Headline(title, source, date.astimezone(timezone.utc), url, summary=summary))
     return articles
 
 

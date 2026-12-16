@@ -1,4 +1,4 @@
-"""English, source-linked market watchlists with lightweight, headline-only rules."""
+"""English, source-linked market watchlists with local headline and publisher-evidence rules."""
 import hashlib
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +10,7 @@ from functools import lru_cache
 from html import unescape
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
+from scripts import chip_evidence as chip
 from scripts.briefing import FEED_URL, Headline, read_rss
 from scripts.dataset import normalize
 
@@ -227,6 +228,8 @@ def _queries(watch):
     cyber = watch.preset == 'Cybersecurity' or any(normalize(term) in {'cybersecurity', 'cyber security'}
                                                  for term in watch.terms)
     business = SEARCH_CYBER if cyber else SEARCH_BUSINESS
+    if watch.label in chip.DISCOVERY:
+        business = f'{business} OR {chip.ACTIONS}'
     risks = '"guidance cut" OR "revenue decline" OR "spending cuts" OR layoffs' if cyber else SEARCH_RISKS
     return f'{scope} ({business})', f'{scope} ({risks})'
 
@@ -306,20 +309,56 @@ def _same_report(left, right):
     return left[2] == right[2] or left[0] == 'earnings print' and (not left[2] or not right[2])
 
 
+def _event(text, *, chips):
+    events = EVENTS + chip.EXTRA_EVENTS if chips else EVENTS
+    return next((event for event in events if re.search(event[1], text, re.I)), None)
+
+
+def _chip_context(article, watch, title, matched, category, risk_hint):
+    """Never treat the publisher, aggregator or the user's watch as issuer evidence."""
+    issuer = watch.label == 'Nvidia'
+    product = chip.vendor_product(article.title) if not matched else ''
+    matched = bool(matched or product or (not issuer and chip.INFRA.search(title)))
+    if matched and (category or risk_hint):
+        return category, risk_hint, product, ''
+    if not article.summary or urlsplit(article.url).hostname == 'news.google.com':
+        return None
+    for excerpt in chip.excerpts(article):
+        text = normalize(excerpt)
+        if (TECHNICAL_CYBER.search(text) or NOISE.search(text) or COMMENTARY.search(text)
+                or not chip.summary_relevant(text, issuer)):
+            continue
+        # Require a qualifying event in the headline or in this very excerpt.
+        detail = category or _event(text, chips=True)
+        if not detail and not risk_hint:
+            continue
+        product = chip.vendor_product(excerpt) if not chip.NAME.search(text) and not matched else ''
+        return detail, risk_hint, product, excerpt
+    return None
+
+
 def _candidate(article, watch, now, direct):
     title = ' '.join(unescape(article.title).split())
     normalized = normalize(title).replace('’', "'")
     source = ' '.join(unescape(article.source).split())
     url = _url(article.url)
+    chips = watch.label in chip.DISCOVERY
     if (not title or not source or not url or NOISE.search(normalized) or TECHNICAL_CYBER.search(normalized)
-            or COMMENTARY.search(normalized) or not any(_phrase(term).search(normalized) for term in watch.terms)):
+            or COMMENTARY.search(normalized) or (chips and chip.PROMOTION.search(normalized))):
         return None
-    category = next((event for event in EVENTS if re.search(event[1], normalized, re.I)), None)
+    matched = any(_phrase(term).search(normalized) for term in watch.terms)
+    category = _event(normalized, chips=chips)
     risk_hint = bool(RISK.search(normalized))
-    denied = bool(DENIAL.search(normalized))
-    challenge = risk_hint and not denied and not title.endswith('?')
-    if not category and not risk_hint:
+    product = excerpt = ''
+    if chips:
+        signal = _chip_context(article, watch, normalized, matched, category, risk_hint)
+        if not signal:
+            return None
+        category, risk_hint, product, excerpt = signal
+    elif not matched or not (category or risk_hint):
         return None
+    denied = bool(DENIAL.search(normalized) or (chips and chip.DENIED.search(normalized)))
+    challenge = risk_hint and not denied and not title.endswith('?')
     name, _, weight, check = category or (
         'Demand & operating risks', '', 5, 'Check the company’s release and how much demand or capacity is affected.',
     )
@@ -337,8 +376,12 @@ def _candidate(article, watch, now, direct):
         check = 'Read the original claim and the response. A denial alone does not verify or resolve the risk.'
     elif UNCERTAIN.search(normalized) or title.endswith('?'):
         stage = 'Unconfirmed headline report'
-    elif PLAN.search(normalized):
+    elif PLAN.search(normalized) or (chips and chip.PLAN.search(normalized)):
         stage = 'Proposal or plan reported'
+    elif chips and chip.REQUEST.search(normalized):
+        stage = 'Request or review reported'
+    elif chips and chip.LEASE.search(normalized) and chip.SIGNED.search(normalized):
+        stage = 'Lease signing reported'
     elif APPROVAL_ACTION.search(normalized):
         stage = 'Approval reported'
     else:
@@ -351,6 +394,15 @@ def _candidate(article, watch, now, direct):
         impact = 'If confirmed, this may change expectations for demand, costs, or timing.'
     else:
         impact = ''
+    evidence = 'Headline only'
+    if excerpt:
+        evidence = 'Headline + publisher feed excerpt'
+    if product:
+        evidence += f'; inferred from {product} in a compute context'
+    if chips and source == 'NVIDIA Newsroom':
+        evidence += '; company announcement'
+    if chips and not denied and (product or (excerpt and watch.label == 'Nvidia') or chip.LEASE.search(title)):
+        impact = 'Equipment use may be planned. A lease or compute-service deal is not a chipmaker sale.'
     tokens = _event_tokens(title)
     if not tokens:
         return None
@@ -361,7 +413,8 @@ def _candidate(article, watch, now, direct):
         'reuters', 'cnbc', 'bbc news', 'associated press', 'bloomberg', 'financial times', 'the wall street journal'
     } else 0
     score = (weight + 2 * max(0, 1 - age_hours / 96) + .35 * bool(CURRENCIES.search(title))
-             + .25 * challenge + direct_bonus + source_bonus - .15 * bool(DENIAL.search(normalized)))
+             + .25 * challenge + direct_bonus + source_bonus - .15 * denied
+             - .35 * bool(excerpt) - .25 * bool(product))
     published = published_at.isoformat()
     item = {
         'title': title, 'source': source, 'published': published, 'url': url,
@@ -370,7 +423,9 @@ def _candidate(article, watch, now, direct):
         'event': name, 'impact': impact, 'verification_url': '', 'event_date': '',
         'challenge': challenge, 'published_precision': 'time',
         'event_id': hashlib.sha256(' '.join(tokens).encode()).hexdigest()[:20],
-        'event_stage': stage, 'evidence_status': 'Headline only; not independently verified',
+        'event_stage': stage, 'evidence_status': evidence + '; not independently verified',
+        'match_basis': 'summary' if excerpt else 'headline', 'evidence_excerpt': excerpt,
+        'vendor_product': product,
         'next_check': check, 'change': 'new', 'also_reported': [],
     }
     amounts = {_money(match) for match in CURRENCIES.finditer(normalized)}
@@ -401,6 +456,10 @@ def _dedupe(candidates):
             if (abs(date - prior_date) > FRESH_AGE or item['challenge'] != prior['challenge']
                     or (amounts and prior_amounts and amounts != prior_amounts)):
                 continue
+            if (item['event_stage'] != prior['event_stage']
+                    and {item['event_stage'], prior['event_stage']} &
+                    {'Proposal or plan reported', 'Denial or clarification reported', 'Request or review reported'}):
+                continue  # Do not bury a plan or denial as corroboration of an executed deal.
             prior_words = set(prior_tokens)
             common = words & prior_words
             same_funding = (
@@ -458,12 +517,17 @@ def build_global_brief(topic, *, history=None, fetch=None, now=None):
     search = fetch or _search
     diagnostics, connected, unavailable, candidates = [], [], [], []
     seen, today, recent = set(), set(), set()
-    with ThreadPoolExecutor(max_workers=2 + len(PUBLISHERS)) as pool:
+    chips = watch.label in chip.DISCOVERY
+    publishers = PUBLISHERS + chip.PUBLISHERS if chips else PUBLISHERS
+    with ThreadPoolExecutor(max_workers=2 + len(publishers) + int(chips)) as pool:
         tasks = [(f'{GOOGLE}: {channel}', GOOGLE, False, pool.submit(search, query))
                  for channel, query in zip((BUSINESS, RISKS), _queries(watch), strict=True)]
         if fetch is None:
+            if chips:
+                tasks.append((f'{GOOGLE}: Supply & deployment', GOOGLE, False,
+                              pool.submit(search, chip.DISCOVERY[watch.label])))
             tasks += [(name, name, True, pool.submit(read_rss, url, domain, publisher))
-                      for name, url, domain, publisher in PUBLISHERS]
+                      for name, url, domain, publisher in publishers]
         for name, provider, direct, task in tasks:
             try:
                 headlines = task.result()
@@ -505,7 +569,7 @@ def build_global_brief(topic, *, history=None, fetch=None, now=None):
         'sources': list(dict.fromkeys(connected)), 'channels': [BUSINESS, RISKS], 'unavailable': unavailable,
         'status': 'unavailable' if not connected else 'partial' if unavailable or not seen else 'live',
         'cached': False, 'cached_at': None, 'refresh_attempt_at': stamp, 'source_health': diagnostics,
-        'ranker_note': RULES_NOTE if seen else 'No usable recent headlines returned. Check the source status.',
+        'ranker_note': (chip.NOTE if chips else RULES_NOTE) if seen else 'No usable recent headlines returned. Check the source status.',
     }
     if history is not None:
         result = history.finish(brief, items, now, lambda rows: _select(rows, now))
